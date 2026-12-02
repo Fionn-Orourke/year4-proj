@@ -11,3 +11,7 @@ This index is maintained by Reference Automation V1.
 | REF-005 | Ireland - The Things Network | reference | null | https://www.thethingsnetwork.org/country/ireland/ | Unverified |
 | REF-006 | GSM in Wireless Communication - GeeksforGeeks | reference | null | https://www.geeksforgeeks.org/computer-networks/gsm-in-wireless-communication/ | Unverified |
 | REF-007 | Supplied project history and recovery notes - LoRa + LTE Hiking SOS Tracker | reference | null | null | Unverified |
+| REF-008 | ESP32-S3-A7670E-4G Product Overview - Waveshare | reference | null | https://docs.waveshare.com/ESP32-S3-A7670E-4G | Unverified |
+| REF-009 | Wio-SX1262 Introduction - Seeed Studio | reference | null | https://wiki.seeedstudio.com/wio_sx1262/ | Unverified |
+| REF-010 | LAMBDA68 LoRa Transceiver Datasheet - RF Solutions (DS-LAMBDA68-1) | reference | null | https://www.rfsolutions.co.uk/content/download-files/LAMBDA68-1-DATASHEET.pdf | Unverified |
+| REF-011 | A76XX Series AT Command Manual, Version 1.09 - SIMCom | reference | null | https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf | Unverified |

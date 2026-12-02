@@ -1,84 +1,148 @@
 # LoRa + LTE Hiking SOS Tracker
 
-**Documentation status:** Recovered historical record and proposed specification  
-**Governance status:** No content is approved as a Feature Version or Master item
+**Documentation status:** Project overview — draft for owner review  
+**Project status:** Hardware investigation and early testing  
+**Feature Version status:** Not yet fully defined  
+**Master status:** Existing approved hardware classifications must be reflected in the Master records; the complete Master specification remains to be developed.
 
-## Purpose and motivation
+## 1. Project Purpose
 
-The project investigates a portable emergency communication device for hikers in remote areas of Ireland. The broad motivation is to improve the chance of sending an SOS or location when conventional mobile coverage is unavailable or unreliable.
+The project investigates the design and development of a portable emergency communication device for hikers, particularly in areas of Ireland where conventional mobile coverage may be weak or unavailable.
 
-The original concept explored a low-power wireless safety system using embedded electronics, LoRa-based communication, and possible Meshtastic infrastructure. It has since developed into a more specific hiking SOS tracker combining LoRa and LTE communication, GNSS position reporting, battery power, an SOS control, and possible solar charging.
+The broad concept is to combine LoRa communication, LTE cellular communication and GNSS positioning to support the transmission of emergency alerts and location information.
 
-## Intended users and use cases
+The project includes hardware selection, embedded software development, communication-system integration, power management, testing and documentation.
 
-- A hiker using the device alone or with a group.
-- A person needing to send an emergency alert from an area with weak or no cellular coverage.
-- A recipient able to receive a LoRa message, Meshtastic message, or cellular SMS.
-- A development team validating hardware, range, power, and fallback behaviour.
+## 2. Intended Application
 
-Potential scenarios include activation while off-grid, SMS delivery where LTE is available, position reporting, and relay or network-assisted delivery where LoRa or Meshtastic connectivity exists.
+The device is intended to support a hiker who needs to send an emergency alert.
 
-## Current working direction
+Potential capabilities being investigated include:
 
-The current working direction, not an approval, is:
+- Manual SOS activation.
+- GNSS position acquisition.
+- LoRa communication for off-grid messaging.
+- LTE cellular communication and SMS where network coverage is available.
+- Battery-powered operation.
+- Local feedback to communicate device status.
+- Potential relay or network-assisted message delivery.
 
-- Main LoRa direction: Waveshare Core1262-868M.
-- Working cellular/controller direction: Waveshare ESP32-S3-A7670E-4G.
-- GNSS position reporting as part of the tracker concept.
-- LTE cellular SMS where supported and available.
-- An SOS tactile interface.
-- Battery operation, with protected Li-Po or 18650 approaches still under investigation.
-- Optional solar charging still under investigation.
-- Meshtastic compatibility still under investigation.
+The communication priority, fallback behaviour and final feature scope remain to be established.
 
-The Ebyte E220-900M22S is historical alternative information only. It must not be presented as the current LoRa plan.
+## 3. Current Hardware Position
 
-## Evolution
+### Main controller and cellular platform
 
-1. **Initial concept:** generic wireless safety system with LoRa and possible Meshtastic use.
-2. **Application focus:** portable emergency communication for hikers in remote Irish terrain.
-3. **Communication expansion:** investigation of LoRa off-grid transport plus LTE/SMS delivery.
-4. **Hardware consolidation:** historical comparison of many controllers and radio modules, with the Core1262-868M and ESP32-S3-A7670E-4G as the current working directions.
-5. **Documentation reconstruction:** this record separates evidence, proposed directions, historical options, and unresolved decisions.
+**Waveshare ESP32-S3 A7670E 4G Development Board**
 
-This chronology is approximate. Existing repository metadata contains inconsistent week/date information and was not used to assign false precision.
+- Received.
+- Intended main controller and cellular/GNSS development platform.
+- Uses an ESP32-S3 and SIMCom A7670E-FASE modem.
+- Currently undergoing testing and investigation.
 
-## Architecture under investigation
+### Intended LoRa platform
 
-The intended research architecture has three primary communication paths:
+**Wio-SX1262 for XIAO**
 
-- LoRa over 868 MHz to a nearby relay or compatible network.
-- LTE cellular SMS for a networked emergency or status message.
-- GNSS for position acquisition and inclusion in alerts.
+- Ordered from Paradisetronic.com.
+- Intended LoRa module.
+- Awaiting the correct component delivery.
+- Not yet physically tested.
 
-The priority between LoRa and LTE is unresolved. The exact fallback sequence, messaging protocol, acknowledgement behaviour, and recipient workflow require confirmation.
+### Incorrectly supplied LoRa component
 
-## Historical vs current
+**RF Solutions LAMBDA68-9D**
 
-- **Historical:** Nordic nRF9151, LILYGO and Makerfabs cellular boards, Ebyte LoRa modules, RF modules, and other options listed in the hardware record.
-- **Current working direction:** Waveshare Core1262-868M and Waveshare ESP32-S3-A7670E-4G.
-- **Implemented:** repository documentation automation and existing project documentation; no physical hardware implementation is evidenced.
-- **Approved:** no project Feature Version or Master configuration is evidenced in the repository.
+- Received instead of the ordered Wio-SX1262.
+- Not the intended replacement or current LoRa platform.
+- Retained as a separate hardware investigation item.
+- Its datasheet may be used for technical comparison, but must not be treated as documentation for the Wio-SX1262.
 
-## Major open decisions
+## 4. Initial Hardware Testing
 
-- Communication priority and fallback policy.
-- Whether SMS can operate reliably on Irish LTE networks using the A7670E board.
-- Whether Meshtastic or a custom LoRa protocol is appropriate.
-- Whether simultaneous LTE and LoRa operation is electrically and logically viable.
-- Battery chemistry, capacity, protection, and charging architecture.
-- Antenna types and interface compatibility.
-- Enclosure, ingress protection, and mechanical mounting.
-- Acceptance criteria for SOS latency and message delivery.
+The Waveshare development board has undergone initial USB and serial testing.
 
-## Traceability
+Verified observations:
 
-- Existing concept: [ideas/Project-Concept.md](ideas/Project-Concept.md)
-- Idea register: [ideas/IDEAS-REGISTER.md](ideas/IDEAS-REGISTER.md)
-- Requirements: [requirements/REQUIREMENTS-DRAFT.md](requirements/REQUIREMENTS-DRAFT.md)
-- Hardware: [hardware/HARDWARE-INVESTIGATION.md](hardware/HARDWARE-INVESTIGATION.md)
-- Software: [software/SOFTWARE-INVESTIGATION.md](software/SOFTWARE-INVESTIGATION.md)
-- Decisions: [decisions/DECISION-LOG.md](decisions/DECISION-LOG.md)
-- Risks: [risks/PROBLEM-RISK-REGISTER.md](risks/PROBLEM-RISK-REGISTER.md)
-- Tests: [testing/TEST-PLAN.md](testing/TEST-PLAN.md)
-- Timeline: [progress/PROJECT-TIMELINE.md](progress/PROJECT-TIMELINE.md)
+- The board was detected by the computer as a USB-Enhanced-SERIAL CH343 device on COM6.
+- An ESP32-S3 sketch compiled and uploaded successfully using Arduino IDE.
+- Serial output was received at 115200 baud.
+- The A7670E modem responded to AT commands.
+- `AT+SIMCOMATI` identified the modem as A7670E-FASE.
+- `AT+CGPSINFO` returned an empty position response during the initial GNSS check.
+- `AT+CGPSFTM=1` was accepted by the modem.
+
+Not yet verified:
+
+- GNSS receiver power-on and satellite acquisition.
+- Valid GNSS position fix.
+- LTE registration and SMS delivery.
+- LoRa communication.
+- Battery operation and power consumption.
+- Simultaneous operation of the communication systems.
+
+These observations are preliminary test evidence, not proof that the complete device works.
+
+## 5. Communication Architecture Under Investigation
+
+The project investigates three main communication functions:
+
+1. **LoRa:** potential off-grid communication with another compatible radio or relay.
+2. **LTE:** cellular communication and SMS where a suitable network is available.
+3. **GNSS:** acquisition of geographical position for inclusion in an emergency message.
+
+The final communication sequence, retry strategy, acknowledgement process and recipient workflow have not yet been confirmed.
+
+## 6. Power and Physical Design
+
+Battery-powered operation is part of the project investigation.
+
+Areas requiring further research include:
+
+- Battery chemistry and capacity.
+- Protection and charging circuitry.
+- LTE peak-current requirements.
+- Power consumption during GNSS acquisition.
+- LoRa transmission current.
+- Sleep and standby behaviour.
+- Potential solar charging.
+- Enclosure and environmental protection.
+
+No final battery, enclosure or solar configuration is established here.
+
+## 7. Project Development History
+
+The project has evolved through several investigations:
+
+1. Initial exploration of wireless emergency communication.
+2. Investigation of LoRa and possible Meshtastic compatibility.
+3. Development of the hiking SOS application concept.
+4. Investigation of cellular communication as an additional delivery route.
+5. Comparison of cellular development boards and LoRa modules.
+6. Selection and acquisition of the Waveshare ESP32-S3 A7670E development board for testing.
+7. Ordering of the Wio-SX1262 for XIAO as the intended LoRa module.
+8. Initial USB, ESP32-S3 and modem AT-command testing.
+
+Exact dates and technical outcomes should be supported by individual activity and test records rather than inferred.
+
+## 8. Outstanding Technical Questions
+
+- Can the A7670E register and send SMS on a suitable Irish network?
+- Can the GNSS receiver acquire a reliable position using the supplied antenna?
+- What is the correct LoRa interface and pin configuration for the Wio-SX1262?
+- What communication priority should the device use?
+- How should LoRa and LTE fallback operate?
+- Is Meshtastic compatibility technically and practically suitable?
+- What battery capacity and power architecture are required?
+- Can LTE and LoRa operate together without unacceptable interference or power instability?
+- What are the required range, latency, runtime and reliability targets?
+
+## 9. Documentation and Approval
+
+This overview records the project context and current evidence.
+
+It does not automatically approve new requirements, features or design decisions.
+
+Feature Versions and the Master must retain their own specifications and reference lists. Changes to their contents require explicit project-owner approval.
+
+Research, testing and development records should be linked to the relevant requirements, decisions and references.
