@@ -582,6 +582,10 @@ No records currently available.
 - **REF-005 — Ireland - The Things Network** (Status: Unverified) — [https://www.thethingsnetwork.org/country/ireland/](https://www.thethingsnetwork.org/country/ireland/) — Link check: Successful response
 - **REF-006 — GSM in Wireless Communication - GeeksforGeeks** (Status: Unverified) — [https://www.geeksforgeeks.org/computer-networks/gsm-in-wireless-communication/](https://www.geeksforgeeks.org/computer-networks/gsm-in-wireless-communication/) — Link check: Successful response
 - **REF-007 — Supplied project history and recovery notes - LoRa + LTE Hiking SOS Tracker** (Status: Unverified) — Link check: URL unavailable
+- **REF-008 — ESP32-S3-A7670E-4G Product Overview - Waveshare** (Status: Unverified) — [https://docs.waveshare.com/ESP32-S3-A7670E-4G](https://docs.waveshare.com/ESP32-S3-A7670E-4G) — Link check: Successful response
+- **REF-009 — Wio-SX1262 Introduction - Seeed Studio** (Status: Unverified) — [https://wiki.seeedstudio.com/wio_sx1262/](https://wiki.seeedstudio.com/wio_sx1262/) — Link check: Successful response
+- **REF-010 — LAMBDA68 LoRa Transceiver Datasheet - RF Solutions (DS-LAMBDA68-1)** (Status: Unverified) — [https://www.rfsolutions.co.uk/content/download-files/LAMBDA68-1-DATASHEET.pdf](https://www.rfsolutions.co.uk/content/download-files/LAMBDA68-1-DATASHEET.pdf) — Link check: Successful response
+- **REF-011 — A76XX Series AT Command Manual, Version 1.09 - SIMCom** (Status: Unverified) — [https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf) — Link check: Successful response
 
 ## Relationships
 
@@ -990,6 +994,10 @@ No confirmed relationships recorded.
   - modified: Documentation-repo/PROJECT_STATUS.md
 - **2026-12-01T12:44:17+00:00** — Merge pull request #3 from BlobUntold/docs/full-project-documentation-reconstruction — [`42528d934812`](https://github.com/Fionn-Orourke/year4-proj/commit/42528d9348120040cbd6a1547fb0514a4143a952) — Merge commit — Branches containing commit: main, origin/main
   - Changed filenames: Unavailable
+- **2026-12-01T12:44:37+00:00** — docs: update project status — [`3fd2d20701ae`](https://github.com/Fionn-Orourke/year4-proj/commit/3fd2d20701ae6ac60bdce3455d04cc4667fde3ea) — Branches containing commit: main, origin/main
+  - modified: Documentation-repo/PROJECT_STATUS.md
+- **2026-12-02T15:15:51+00:00** — updated documentation, filled in references, tested basic board and gnss connection — [`386feaf62091`](https://github.com/Fionn-Orourke/year4-proj/commit/386feaf62091ea8f73c75b9079bfc50db9132e5d) — Branches containing commit: main, origin/main
+  - modified: Documentation-repo/PROJECT_OVERVIEW.md; modified: Documentation-repo/decisions/DECISION-LOG.md; modified: Documentation-repo/hardware/HARDWARE-INVESTIGATION.md; modified: Documentation-repo/ideas/IDEAS-REGISTER.md; modified: Documentation-repo/ideas/PROJECT-IDEAS.md; modified: Documentation-repo/progress/PROJECT-TIMELINE.md; modified: Documentation-repo/references/INDEX.md; added: Documentation-repo/references/REF-008.md; added: Documentation-repo/references/REF-009.md; added: Documentation-repo/references/REF-010.md; added: Documentation-repo/references/REF-011.md; added: Documentation-repo/references/archive/20261202T144709Z-inbox.md; modified: Documentation-repo/research/RESEARCH-INDEX.md; modified: Documentation-repo/risks/PROBLEM-RISK-REGISTER.md; modified: Documentation-repo/software/SOFTWARE-INVESTIGATION.md
 - Unrelated commit count: 0; Uncertain commit count: 8 — [Full Git history](https://github.com/Fionn-Orourke/year4-proj/commits)
 
 ## Validation Warnings
@@ -1001,17 +1009,31 @@ No confirmed relationships recorded.
 ## Internal and External Link Check
 
 - https://github.com/Fionn-Orourke/year4-proj: Successful response (in development/ACT-015.md)
+- https://www.rfsolutions.co.uk/content/download-files/LAMBDA68-1-DATASHEET.pdf: Successful response (in references/REF-010.md)
+- https://www.rfsolutions.co.uk/content/download-files/LAMBDA68-1-DATASHEET.pdf.: Confirmed broken link (HTTP 404) (in references/REF-010.md)
 - https://www.geeksforgeeks.org/computer-networks/gsm-in-wireless-communication/: Successful response (in references/REF-006.md)
 - https://www.geeksforgeeks.org/computer-networks/gsm-in-wireless-communication/,: Confirmed broken link (HTTP 404) (in references/REF-006.md)
 - https://www.thethingsnetwork.org/country/ireland/: Successful response (in references/REF-005.md)
 - https://www.thethingsnetwork.org/country/ireland/,: Confirmed broken link (HTTP 404) (in references/REF-005.md)
+- https://wiki.seeedstudio.com/wio_sx1262/: Successful response (in references/REF-009.md)
+- https://wiki.seeedstudio.com/wio_sx1262/.: Successful response (in references/REF-009.md)
+- https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262_Module_Datasheet.pdf: Successful response (in references/REF-009.md)
+- https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/: Successful response (in references/REF-009.md)
+- https://wiki.seeedstudio.com/xiao_nrf52840%26_wio_sX1262_kit_for_meshtastic/: Confirmed broken link (HTTP 404) (in references/REF-009.md)
 - https://www.instructables.com/SOSync-a-Multifunctional-Off-Grid-Communication-Em: Successful response (in references/REF-002.md)
 - https://www.instructables.com/SOSync-a-Multifunctional-Off-Grid-Communication-Em,: Confirmed broken link (HTTP 404) (in references/REF-002.md)
+- https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf: Successful response (in references/REF-011.md)
+- https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf.: Confirmed broken link (HTTP 404) (in references/REF-011.md)
 - https://www.semtech.com/products/wireless-rf/lora-connect/sx1276: Successful response (in references/REF-001.md)
 - https://www.semtech.com/products/wireless-rf/lora-connect/sx1276,: Confirmed broken link (HTTP 404) (in references/REF-001.md)
 - https://www.adeunis.com/en/cellular-lpwan-connectivity-for-iot/: Successful response (in references/REF-004.md)
 - https://www.adeunis.com/en/cellular-lpwan-connectivity-for-iot/,: Successful response (in references/REF-004.md)
 - https://circuitdigest.com/article/what-is-sigfox-basics-architecture-and-security-features: Successful response (in references/INDEX.md)
+- https://docs.waveshare.com/ESP32-S3-A7670E-4G: Successful response (in references/INDEX.md)
+- https://docs.waveshare.com/ESP32-S3-A7670E-4G.: Confirmed broken link (HTTP 404) (in references/REF-008.md)
+- https://docs.waveshare.com/ESP32-S3-A7670E-4G/FAQ: Successful response (in references/REF-008.md)
+- https://docs.waveshare.com/ESP32-S3-A7670E-4G/Arduino: Successful response (in references/REF-008.md)
+- https://docs.waveshare.com/ESP32-S3-A7670E-4G/Windows: Successful response (in references/REF-008.md)
 - https://circuitdigest.com/article/what-is-sigfox-basics-architecture-and-security-features,: Confirmed broken link (HTTP 404) (in references/REF-003.md)
 - https://www.semtech.com/products/wireless-rf/lora-connect/sx1276?test=v2: Successful response (in references/archive/20261003T143708Z-inbox.md)
 
@@ -1021,7 +1043,7 @@ No confirmed relationships recorded.
 - **PROJECT_OVERVIEW.md** — Type: Markdown document; LoRa + LTE Hiking SOS Tracker — Reason: The file is outside a recognised status record directory.
 - **hardware/HARDWARE-INVESTIGATION.md** — Type: Markdown document; Hardware Investigation Record — Reason: The file is outside a recognised status record directory.
 - **ideas/IDEAS-REGISTER.md** — Type: Markdown idea record; Ideas and Proposals Register — Reason: The file is outside a recognised status record directory.
-- **ideas/PROJECT-IDEAS.md** — Type: Markdown idea record; Untitled record — Reason: The file is outside a recognised status record directory.
+- **ideas/PROJECT-IDEAS.md** — Type: Markdown idea record; Project Ideas and Evolution — Reason: The file is outside a recognised status record directory.
 - **ideas/Project-Concept.md** — Type: Markdown idea record; Broad Project Concept — Reason: The file is outside a recognised status record directory.
 - **progress/PROJECT-TIMELINE.md** — Type: Markdown document; Project Timeline — Reason: The file is outside a recognised status record directory.
 - **requirements-dev.txt** — Type: Text document; Reference Automation V1 uses Python standard-library components only. — Reason: The file is outside a recognised status record directory.
@@ -1042,6 +1064,6 @@ No manually recorded actions currently available.
 
 ## Last Updated
 
-2026-12-01
+2026-12-02
 
 <!-- GENERATED:PROJECT_STATUS:END -->
