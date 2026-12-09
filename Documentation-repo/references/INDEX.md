@@ -15,3 +15,5 @@ This index is maintained by Reference Automation V1.
 | REF-009 | Wio-SX1262 Introduction - Seeed Studio | reference | null | https://wiki.seeedstudio.com/wio_sx1262/ | Unverified |
 | REF-010 | LAMBDA68 LoRa Transceiver Datasheet - RF Solutions (DS-LAMBDA68-1) | reference | null | https://www.rfsolutions.co.uk/content/download-files/LAMBDA68-1-DATASHEET.pdf | Unverified |
 | REF-011 | A76XX Series AT Command Manual, Version 1.09 - SIMCom | reference | null | https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf | Unverified |
+| REF-012 | ESP32-S3 A7670E 4G Development Board, LTE Cat-1 / 2G / WiFi / Bluetooth / Telephone Call / SMS / GNSS Positioning Support \|  ESP32-S3-A7670E-4G-EN | reference | null | https://www.waveshare.com/ESP32-S3-A7670E-4G.htm | Unverified |
+| REF-013 | Coverage · Mayo Mesh | reference | null | https://mayomesh.net/coverage/ | Unverified |
