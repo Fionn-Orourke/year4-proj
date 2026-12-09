@@ -378,66 +378,280 @@ No active work recorded.
     - Feature / Version:
     - Decision:
     - Test:
+- **2026-12-08** — Activity: GNSS position acquisition test (Draft; ID: ACT-016) — [ACT-016.md](development/ACT-016.md)
+  - Recorded details:
+    # ACT-016 - GNSS position acquisition test
+    Date: 2026-12-08  
+    Type: Hardware Testing  
+    Status: Recorded  
+    Hardware: Waveshare ESP32-S3-A7670E-4G
+    ## What I Did
+    - Connected the GNSS antenna to the board's GNSS connector.
+    - Configured the ESP32-S3 to communicate with the A7670E modem over UART.
+    - Enabled the modem's GNSS functionality using AT commands.
+    - Investigated the appropriate GNSS information command.
+    - Monitored GNSS output through the Arduino Serial Monitor.
+    ## Result
+    A GNSS 3D position fix was successfully obtained.
+    The modem returned valid position information through `AT+CGNSSINFO`, including latitude, longitude, altitude, speed, course, and dilution-of-precision values.
+    The GNSS power-status query also confirmed that GNSS was enabled.
+    ## Problems / Issues
+    - An initial attempt to use `AT+CGPSINFO` returned `ERROR`.
+    - The appropriate command for this modem was identified as `AT+CGNSSINFO`.
+    - Initial readings contained empty position fields while a fix was unavailable.
+    - Time to first fix, position accuracy, repeatability, and continuous tracking have not yet been measured.
+    ## Evidence
+    - Arduino sketch: `arduino/gnss_test/gnss_test.ino`
+    - Arduino sketch: `arduino/sketch_dec8b/sketch_dec8b.ino`
+    - AT command: `AT+CGNSSPWR=1`
+    - AT command: `AT+CGNSSINFO`
+    - AT command: `AT+CGNSSPWR?`
+    - Successful 3D fix observed on 2026-12-08.
+    Precise coordinates are intentionally excluded from this record.
+    ## Related Records
+    - Task: GNSS hardware investigation
+    - Requirement: GNSS position acquisition
+    - Feature / Version: Not assigned
+    - Decision: No version approval
+    - Test: TEST-010
+- **2026-12-09** — Activity: LTE registration and SMS transmission test (Draft; ID: ACT-017) — [ACT-017.md](development/ACT-017.md)
+  - Recorded details:
+    # ACT-017 - LTE registration and SMS transmission test
+    Date: 2026-12-09  
+    Type: Hardware and Cellular Testing  
+    Status: Recorded  
+    Hardware: Waveshare ESP32-S3-A7670E-4G  
+    Network: Three Ireland
+    ## What I Did
+    - Inserted and tested the IoT SIM.
+    - Checked SIM recognition and readiness.
+    - Investigated cellular signal strength and network registration.
+    - Checked the modem's packet-service attachment.
+    - Identified the network operator and LTE access technology.
+    - Checked the SMS configuration and service-centre configuration.
+    - Switched the modem into SMS text mode.
+    - Developed and uploaded an Arduino sketch to send a test SMS.
+    - Sent a test SMS to the project owner's own handset.
+    ## Result
+    The modem successfully registered on Three Ireland's LTE network.
+    The following results were observed:
+    | Check | Result |
+    |---|---|
+    | SIM readiness | `+CPIN: READY` |
+    | Signal quality | `+CSQ: 25,99` |
+    | Network registration | `+CEREG: 0,1` |
+    | Operator | Three Ireland, LTE |
+    | Packet attachment | `+CGATT: 1` |
+    | SMS text mode | `+CMGF: 1` |
+    | SMS submission | `+CMGS: 1`, followed by `OK` |
+    | Handset reception | Confirmed by project owner |
+    The test SMS was successfully received on the destination handset. This confirms successful end-to-end SMS delivery under the test conditions.
+    ## Problems / Issues
+    - The SIM's provisioning and long-term service suitability still require confirmation.
+    - The initial SMS configuration was in PDU mode and needed to be changed to text mode.
+    - Packet-service attachment does not establish that Internet connectivity is working.
+    - Repeated SMS reliability and weak-signal performance have not been tested.
+    - A complete SOS message containing live GNSS coordinates has not been implemented or tested.
+    ## Evidence
+    - Arduino sketch: `arduino/lte_test/lte_test.ino`
+    - AT command: `AT+CPIN?`
+    - AT command: `AT+CSQ`
+    - AT command: `AT+CEREG?`
+    - AT command: `AT+COPS?`
+    - AT command: `AT+CGATT?`
+    - AT command: `AT+CMGF=1`
+    - AT command: `AT+CMGS`
+    - Successful SMS reception confirmed on 2026-12-09.
+    Personal phone numbers, SIM identifiers, and service-centre details are excluded from this record.
+    ## Related Records
+    - Task: Cellular communication investigation
+    - Requirement: Emergency SMS communication
+    - Feature / Version: Not assigned
+    - Decision: No version approval
+    - Test: TEST-001
 - **Unknown** — Test: Test Plan (Unknown; ID: Unknown) — [TEST-PLAN.md](testing/TEST-PLAN.md)
   - Recorded details:
     # Test Plan
-    **Status:** Planned/incomplete. No unperformed test is marked passed.
+    **Status:** Active. Initial LTE, SMS and GNSS tests have been demonstrated. Further characterisation and system-level testing remain outstanding.
     ## TEST-001 - A7670E Irish LTE and SMS test
-    - **Status:** Planned
-    - **Objective:** determine whether the A7670E board registers and sends SMS on an identified Irish network/SIM configuration.
-    - **Hardware:** ESP32-S3-A7670E-4G, suitable PSU or battery, LTE antenna, SIM.
-    - **Equipment:** serial interface, logging, PSU, current probe, and test SMS recipient.
-    - **Method:** configure SIM; record registration; send text SMS; record modem responses and timing; repeat in multiple coverage conditions.
-    - **Expected:** document registration bands and successful SMS delivery or specific failure mode.
-    - **Acceptance:** to be approved; no pass result until evidence exists.
-    - **Actual:** not performed.
+    - **Status:** Passed - initial bench demonstration.
+    - **Date:** 9 December 2026.
+    - **Objective:** Determine whether the A7670E board can register on an Irish cellular network and successfully transmit an SMS.
+    - **Hardware:** Waveshare ESP32-S3-A7670E-4G development board, SIM and cellular antenna.
+    - **Network:** Three Ireland.
+    - **Software:** Arduino diagnostic sketch using the A7670E AT-command interface.
+    - **Method:**
+      1. Initialise the ESP32-S3 and A7670E modem.
+      2. Verify modem identification.
+      3. Check SIM readiness.
+      4. Check cellular signal quality.
+      5. Check LTE network registration.
+      6. Check packet-service attachment.
+      7. Configure SMS text mode.
+      8. Send a test SMS to a controlled recipient.
+      9. Confirm reception on the destination handset.
+    - **Observed results:**
+    | AT command | Result | Interpretation |
+    |---|---|---|
+    | `AT+SIMCOMATI` | A7670E-FASE | Modem identified |
+    | `AT+CPIN?` | `READY` | SIM ready |
+    | `AT+CSQ` | `25,99` | Good reported signal |
+    | `AT+CEREG?` | `0,1` | Registered on home network |
+    | `AT+COPS?` | `27205,7` | Three Ireland, LTE |
+    | `AT+CGATT?` | `1` | Packet-service attached |
+    | `AT+CMGF?` | `1` | SMS text mode enabled |
+    | `AT+CMGS` | `+CMGS: 1`, `OK` | SMS accepted for submission |
+    - **Actual result:** The modem registered on Three Ireland and successfully submitted the test SMS. The destination handset received the message, confirming actual SMS reception.
+    - **Conclusion:** Initial LTE registration and end-to-end SMS delivery demonstrated.
+    - **Limitations:** Only an initial bench test has been completed. Repeated tests, different coverage conditions, transmission timing, network reliability and peak current have not been characterised.
     ## TEST-002 - LTE peak current and brownout test
-    - **Status:** Planned
-    - **Objective:** measure modem/network peak current and power-stage behaviour.
-    - **Method:** instrument supply during boot, registration, signal acquisition and SMS transmission.
-    - **Equipment:** programmable PSU, oscilloscope/current probe or high-speed measurement setup.
-    - **Acceptance:** voltage and reset-free operation within approved limits; limits not yet established.
-    - **Actual:** not performed.
-    ## TEST-003 - LoRa range test
-    - **Status:** Planned
-    - **Objective:** characterize Core1262-868M range and reliability in Irish terrain.
-    - **Method:** fixed transmitting and receiving setup; vary separation and terrain; record RSSI, SNR, success and test configuration.
-    - **Equipment:** two radios, GNSS/position log, battery, map or survey record.
-    - **Expected:** packet success envelope under recorded conditions.
-    - **Acceptance:** target distance and success threshold are unresolved.
-    - **Actual:** not performed.
-    ## TEST-004 - GNSS/cellular coexistence
-    - **Status:** Planned
-    - **Objective:** determine whether LTE activity degrades GNSS acquisition or position accuracy.
-    - **Method:** GNSS-only baseline, LTE-only baseline, then simultaneous operation; compare fix time and NMEA validity.
-    - **Actual:** not performed.
+    - **Status:** Planned.
+    - **Objective:** Measure modem and system peak current and power-stage behaviour.
+    - **Hardware:** ESP32-S3-A7670E-4G development board and selected power supply or battery configuration.
+    - **Equipment:** Programmable power supply, oscilloscope, current probe or suitable high-speed current measurement equipment.
+    - **Method:**
+      1. Measure idle current.
+      2. Measure startup current.
+      3. Measure network registration current.
+      4. Measure GNSS acquisition current.
+      5. Measure SMS transmission current.
+      6. Monitor supply voltage during modem activity.
+      7. Identify any resets or brownout events.
+    - **Acceptance:** Voltage and current must remain within the approved hardware operating limits without unexpected resets. Numerical limits remain to be established.
+    - **Actual:** Not performed.
+    ## TEST-003 - LoRa range and reliability test
+    - **Status:** Planned - awaiting Wio-SX1262 hardware.
+    - **Objective:** Characterise LoRa communication range and packet reliability under recorded conditions.
+    - **Hardware:** Intended Wio-SX1262 for XIAO hardware and a compatible receiving radio.
+    - **Method:**
+      1. Verify radio initialisation.
+      2. Configure the selected frequency and radio parameters.
+      3. Transmit test packets.
+      4. Record received packets and packet-loss rate.
+      5. Record RSSI and SNR.
+      6. Repeat at increasing distances.
+      7. Investigate performance in different terrain and obstruction conditions.
+    - **Expected result:** A documented packet-success and communication-range profile under specified test conditions.
+    - **Acceptance:** Target distance and packet-success threshold require confirmation.
+    - **Actual:** Not performed. No LoRa packet transmission or reception has yet been demonstrated.
+    - **Note:** Earlier Core1262-868M research is historical. The current intended LoRa hardware is Wio-SX1262. Test results must identify the actual radio used.
+    ## TEST-004 - GNSS and cellular coexistence
+    - **Status:** Planned.
+    - **Objective:** Determine whether LTE activity affects GNSS acquisition, stability or position accuracy.
+    - **Hardware:** Waveshare ESP32-S3-A7670E-4G development board, GNSS antenna and SIM.
+    - **Method:**
+      1. Record a GNSS-only baseline.
+      2. Record an LTE-only baseline.
+      3. Operate GNSS and LTE simultaneously.
+      4. Perform SMS transmissions during GNSS operation.
+      5. Compare satellite information, fix availability and position stability.
+      6. Repeat under consistent test conditions.
+    - **Expected result:** Documented evidence of GNSS performance during cellular activity.
+    - **Acceptance:** Acceptable position stability and acquisition performance require defined criteria.
+    - **Actual:** Not performed. GNSS and LTE have been demonstrated separately, but simultaneous operation has not been evaluated.
     ## TEST-005 - SOS end-to-end latency
-    - **Status:** Planned
-    - **Objective:** measure time from activation to LoRa or SMS recipient confirmation.
-    - **Method:** instrument activation and recipient event; repeat for LoRa and LTE under selected conditions.
-    - **Acceptance:** target latency requires project-owner confirmation.
-    - **Actual:** not performed.
-    ## TEST-006 - Battery runtime
-    - **Status:** Planned
-    - **Objective:** measure sleep and active-mode runtime for each candidate battery configuration.
-    - **Equipment:** battery monitor, test load, controlled temperature where practical.
-    - **Acceptance:** runtime target unresolved.
-    - **Actual:** not performed.
-    ## TEST-007 - Antenna/interface verification
-    - **Status:** Planned
-    - **Objective:** verify connectors, pin mapping and RF continuity for LoRa, LTE and GNSS.
-    - **Actual:** not performed.
-    ## TEST-008 - Solar charging characterization
-    - **Status:** Planned
-    - **Objective:** verify charging voltage/current and battery behaviour if solar is included.
-    - **Actual:** not performed.
+    - **Status:** Planned.
+    - **Objective:** Measure the time between SOS activation and confirmed alert reception.
+    - **Method:**
+      1. Activate the SOS input.
+      2. Record activation time.
+      3. Record GNSS acquisition time.
+      4. Record communication transmission time.
+      5. Record recipient reception or acknowledgement time.
+      6. Repeat for each implemented communication path.
+    - **Expected result:** Measured alert-delivery latency for each supported transport.
+    - **Acceptance:** Target latency requires project-owner confirmation.
+    - **Actual:** Not performed. The complete SOS workflow has not been implemented.
+    ## TEST-006 - Battery runtime and power consumption
+    - **Status:** Planned.
+    - **Objective:** Measure system power consumption and operating runtime under representative conditions.
+    - **Method:**
+      1. Measure idle and sleep current.
+      2. Measure GNSS acquisition current.
+      3. Measure LTE registration and SMS transmission current.
+      4. Measure LoRa transmission and reception current once implemented.
+      5. Measure combined operating current.
+      6. Estimate and verify runtime using the selected battery.
+    - **Equipment:** Battery monitor and suitable current measurement equipment.
+    - **Acceptance:** Minimum runtime target requires confirmation.
+    - **Actual:** Not performed. Initial development tests do not establish battery runtime or power efficiency.
+    ## TEST-007 - Antenna and interface verification
+    - **Status:** Planned.
+    - **Objective:** Verify antenna connections, hardware interfaces and RF configuration.
+    - **Method:**
+      1. Verify LTE antenna connection.
+      2. Verify GNSS antenna connection.
+      3. Verify LoRa antenna and frequency compatibility.
+      4. Confirm electrical interface pin mapping.
+      5. Inspect connectors and physical installation.
+      6. Record any signal or connectivity issues.
+    - **Expected result:** Documented and verified hardware connections.
+    - **Acceptance:** All selected antennas and interfaces must be compatible with their respective modules.
+    - **Actual:** Not performed as a complete verification test. Initial GNSS and LTE operation has been demonstrated, but a full antenna and interface verification has not been completed.
+    ## TEST-008 - Solar charging characterisation
+    - **Status:** Planned - subject to confirmation of solar charging in the project design.
+    - **Objective:** Evaluate charging performance and battery behaviour if solar charging is included.
+    - **Method:**
+      1. Verify charging circuit compatibility.
+      2. Measure charging voltage and current.
+      3. Evaluate charging under different light conditions.
+      4. Monitor battery voltage and temperature.
+      5. Verify charging protection and operating limits.
+    - **Acceptance:** Charging performance and battery safety limits must be established.
+    - **Actual:** Not performed.
     ## TEST-009 - False SOS activation
-    - **Status:** Planned
-    - **Objective:** determine button guarding and press/hold behavior.
-    - **Acceptance:** false-activation threshold requires approval.
-    - **Actual:** not performed.
-    ## Test evidence policy
-    A test may only be marked Passed or Failed after actual evidence is linked. Existing repository tests are software tests of documentation processors, not hardware or firmware tests for the SOS tracker.
+    - **Status:** Planned.
+    - **Objective:** Evaluate button behaviour and prevent accidental SOS activation.
+    - **Method:**
+      1. Test short button presses.
+      2. Test long button presses.
+      3. Test accidental contact and repeated presses.
+      4. Evaluate debounce behaviour.
+      5. Evaluate any cancellation mechanism.
+      6. Record false activations.
+    - **Acceptance:** Acceptable false-activation rate and activation behaviour require confirmation.
+    - **Actual:** Not performed. SOS button behaviour has not been implemented or tested.
+    ## TEST-010 - GNSS acquisition and position reporting
+    - **Status:** Passed - initial 3D fix demonstration.
+    - **Date:** 8 December 2026.
+    - **Objective:** Verify that the A7670E GNSS receiver can be powered on and return a valid position fix.
+    - **Hardware:** Waveshare ESP32-S3-A7670E-4G development board and GNSS antenna.
+    - **Software:** Arduino GNSS diagnostic sketch using the A7670E AT-command interface.
+    - **Method:**
+      1. Initialise the modem serial interface.
+      2. Enable GNSS using `AT+CGNSSPWR=1`.
+      3. Query GNSS status using `AT+CGNSSPWR?`.
+      4. Request position information using `AT+CGNSSINFO`.
+      5. Observe the receiver while it acquires satellites.
+      6. Record the first valid position response.
+    - **Observed results:**
+      - `AT+CGNSSPWR=1` returned `OK`.
+      - `AT+CGNSSPWR?` returned `+CGNSSPWR: 1,0,1,0`.
+      - Initial position queries returned empty fields while acquiring satellites.
+      - A subsequent query returned a valid 3D fix.
+      - The receiver reported GPS and BeiDou satellite information.
+      - Latitude, longitude, altitude and position-quality information were returned.
+    - **Actual result:** A valid GNSS 3D position fix was obtained.
+    - **Conclusion:** GNSS receiver power-on and initial position acquisition demonstrated.
+    - **Limitations:** Exact coordinates are excluded from this record. TTFF, position accuracy, repeatability, indoor performance and continuous tracking have not been measured.
+    ## Future Testing
+    The following tests may be added when the relevant functionality is developed:
+    - GNSS time-to-first-fix and accuracy characterisation.
+    - GNSS and LTE simultaneous operation.
+    - LoRa packet acknowledgement and retry handling.
+    - LoRa and LTE fallback behaviour.
+    - SMS containing GNSS position information.
+    - Complete SOS workflow.
+    - Low-battery SOS operation.
+    - Extended operating and reliability testing.
+    ## Test Evidence Policy
+    - A test must only be marked Passed or Failed when supported by actual evidence.
+    - Partial demonstrations must be identified as such and must not imply that the complete system has passed.
+    - Record the date, hardware, software, test conditions, method and actual results.
+    - Retain relevant serial logs, photographs, screenshots and measurements.
+    - Remove personal identifiers, phone numbers, SIM identifiers, IMEI values and precise private location information from public documentation.
+    - Link test results to related hardware, software, activity and decision records where appropriate.
+    - Existing repository tests are software tests of documentation processors. They are not hardware or firmware tests of the SOS tracker.
 - **Unknown** — Feature: Feature Versions (Unknown; ID: Unknown) — [README.md](features/README.md)
   - Recorded details:
     # Feature Versions
@@ -496,6 +710,8 @@ No records currently available.
 - **ACT-013 — Development session** (Draft; date: 2026-10-07) — [ACT-013.md](development/ACT-013.md)
 - **ACT-014 — Development session** (Draft; date: 2026-10-12) — [ACT-014.md](development/ACT-014.md)
 - **ACT-015 — Development session** (Draft; date: 2026-11-19) — [ACT-015.md](development/ACT-015.md)
+- **ACT-016 — GNSS position acquisition test** (Draft; date: 2026-12-08) — [ACT-016.md](development/ACT-016.md)
+- **ACT-017 — LTE registration and SMS transmission test** (Draft; date: 2026-12-09) — [ACT-017.md](development/ACT-017.md)
 
 ### Testing and Results
 
@@ -534,6 +750,8 @@ No records currently available.
 - **2026-10-07** — Development session (Status: Draft; ID: ACT-013) — [ACT-013.md](development/ACT-013.md)
 - **2026-10-12** — Development session (Status: Draft; ID: ACT-014) — [ACT-014.md](development/ACT-014.md)
 - **2026-11-19** — Development session (Status: Draft; ID: ACT-015) — [ACT-015.md](development/ACT-015.md)
+- **2026-12-08** — GNSS position acquisition test (Status: Draft; ID: ACT-016) — [ACT-016.md](development/ACT-016.md)
+- **2026-12-09** — LTE registration and SMS transmission test (Status: Draft; ID: ACT-017) — [ACT-017.md](development/ACT-017.md)
 
 ## Requirements
 
@@ -589,7 +807,9 @@ No records currently available.
 
 ## Relationships
 
-No confirmed relationships recorded.
+### Confirmed relationships
+- ACT-016 → TEST-010 — Explicit relationship declared in record metadata or related-record section
+- ACT-017 → TEST-001 — Explicit relationship declared in record metadata or related-record section
 ### Unverified Suggestions
 - **Unverified Suggestion:** ACT-001 → ACT-002 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-001 → ACT-003 — Shared terminology: commits, decision, draft
@@ -605,7 +825,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-001 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-001 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-001 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-001 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-001 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-001 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-001 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-001 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-001 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-002 → ACT-001 — Shared terminology: commits, decision, draft
@@ -622,7 +844,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-002 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-002 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-002 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-002 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-002 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-002 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-002 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-002 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-002 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-003 → ACT-001 — Shared terminology: commits, decision, draft
@@ -639,7 +863,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-003 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-003 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-003 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-003 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-003 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-003 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-003 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-003 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-003 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-004 → ACT-001 — Shared terminology: commits, decision, draft
@@ -656,7 +882,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-004 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-004 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-004 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-004 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-004 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-004 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-004 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-004 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-004 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-005 → ACT-001 — Shared terminology: commits, decision, draft
@@ -673,7 +901,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-005 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-005 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-005 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-005 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-005 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-005 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-005 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-005 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-005 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-006 → ACT-001 — Shared terminology: commits, decision, draft
@@ -690,7 +920,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-006 → ACT-013 — Shared terminology: commits, ddc05d0, decision
 - **Unverified Suggestion:** ACT-006 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-006 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-006 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-006 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-006 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-006 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-006 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-006 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-007 → ACT-001 — Shared terminology: commits, decision, draft
@@ -707,7 +939,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-007 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-007 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-007 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-007 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-007 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-007 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-007 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-007 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-007 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-008 → ACT-001 — Shared terminology: commits, decision, draft
@@ -724,7 +958,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-008 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-008 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-008 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-008 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-008 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-008 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-008 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-008 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-008 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-009 → ACT-001 — Shared terminology: commits, decision, draft
@@ -741,7 +977,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-009 → ACT-013 — Shared terminology: b0838c9, commits, ddc05d0
 - **Unverified Suggestion:** ACT-009 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-009 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-009 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-009 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-009 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-009 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-009 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-009 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-010 → ACT-001 — Shared terminology: commits, decision, draft
@@ -758,7 +996,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-010 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-010 → ACT-014 — Shared terminology: check, commits, decision
 - **Unverified Suggestion:** ACT-010 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-010 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-010 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-010 → ACT-017 — Shared terminology: check, decision, draft
+- **Unverified Suggestion:** ACT-010 → TEST-PLAN.md — Shared terminology: check, decision, during
 - **Unverified Suggestion:** ACT-010 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-010 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-011 → ACT-001 — Shared terminology: commits, decision, draft
@@ -775,7 +1015,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-011 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-011 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-011 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-011 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-011 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-011 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-011 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-011 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-011 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-012 → ACT-001 — Shared terminology: commits, decision, draft
@@ -792,7 +1034,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-012 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-012 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-012 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-012 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-012 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-012 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-012 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-012 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-012 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-013 → ACT-001 — Shared terminology: commits, decision, draft
@@ -809,7 +1053,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-013 → ACT-012 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-013 → ACT-014 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-013 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-013 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-013 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-013 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-013 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-013 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-013 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-014 → ACT-001 — Shared terminology: commits, decision, draft
@@ -826,7 +1072,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-014 → ACT-012 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-014 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-014 → ACT-015 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-014 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-014 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-014 → ACT-017 — Shared terminology: check, decision, draft
+- **Unverified Suggestion:** ACT-014 → TEST-PLAN.md — Shared terminology: check, decision, during
 - **Unverified Suggestion:** ACT-014 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-014 → README.md — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** ACT-015 → ACT-001 — Shared terminology: commits, decision, draft
@@ -843,26 +1091,68 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** ACT-015 → ACT-012 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-015 → ACT-013 — Shared terminology: commits, decision, draft
 - **Unverified Suggestion:** ACT-015 → ACT-014 — Shared terminology: commits, decision, draft
-- **Unverified Suggestion:** ACT-015 → TEST-PLAN.md — Shared terminology: during, established, evidence
+- **Unverified Suggestion:** ACT-015 → ACT-016 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-015 → ACT-017 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-015 → TEST-PLAN.md — Shared terminology: decision, during, established
 - **Unverified Suggestion:** ACT-015 → README.md — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** ACT-015 → README.md — Shared terminology: feature, requirement, result
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-001 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-002 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-003 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-004 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-005 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-006 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-007 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-008 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-009 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-010 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-011 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-012 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-013 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-014 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → ACT-015 — Shared terminology: during, established, evidence
-- **Unverified Suggestion:** TEST-PLAN.md → README.md — Shared terminology: approval, approved, cellular
-- **Unverified Suggestion:** TEST-PLAN.md → README.md — Shared terminology: antenna, approval, approved
+- **Unverified Suggestion:** ACT-016 → ACT-001 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-002 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-003 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-004 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-005 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-006 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-007 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-008 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-009 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-010 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-011 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-012 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-013 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-014 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-015 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-016 → ACT-017 — Shared terminology: approval, arduino, assigned
+- **Unverified Suggestion:** ACT-016 → TEST-PLAN.md — Shared terminology: a7670e, accuracy, acquisition
+- **Unverified Suggestion:** ACT-016 → README.md — Shared terminology: approval, decision, draft
+- **Unverified Suggestion:** ACT-016 → README.md — Shared terminology: antenna, approval, esp32-s3-a7670e-4g
+- **Unverified Suggestion:** ACT-017 → ACT-001 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-002 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-003 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-004 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-005 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-006 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-007 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-008 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-009 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-010 — Shared terminology: check, decision, draft
+- **Unverified Suggestion:** ACT-017 → ACT-011 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-012 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-013 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-014 — Shared terminology: check, decision, draft
+- **Unverified Suggestion:** ACT-017 → ACT-015 — Shared terminology: decision, draft, evidence
+- **Unverified Suggestion:** ACT-017 → ACT-016 — Shared terminology: approval, arduino, assigned
+- **Unverified Suggestion:** ACT-017 → TEST-PLAN.md — Shared terminology: arduino, attachment, cellular
+- **Unverified Suggestion:** ACT-017 → README.md — Shared terminology: approval, cellular, decision
+- **Unverified Suggestion:** ACT-017 → README.md — Shared terminology: approval, communication, esp32-s3-a7670e-4g
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-001 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-002 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-003 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-004 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-005 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-006 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-007 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-008 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-009 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-010 — Shared terminology: check, decision, during
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-011 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-012 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-013 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-014 — Shared terminology: check, decision, during
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-015 — Shared terminology: decision, during, established
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-016 — Shared terminology: a7670e, accuracy, acquisition
+- **Unverified Suggestion:** TEST-PLAN.md → ACT-017 — Shared terminology: arduino, attachment, cellular
+- **Unverified Suggestion:** TEST-PLAN.md → README.md — Shared terminology: approved, cellular, charging
+- **Unverified Suggestion:** TEST-PLAN.md → README.md — Shared terminology: antenna, approved, battery
 - **Unverified Suggestion:** README.md → ACT-001 — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** README.md → ACT-002 — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** README.md → ACT-003 — Shared terminology: decision, draft, feature
@@ -878,7 +1168,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** README.md → ACT-013 — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** README.md → ACT-014 — Shared terminology: decision, draft, feature
 - **Unverified Suggestion:** README.md → ACT-015 — Shared terminology: decision, draft, feature
-- **Unverified Suggestion:** README.md → TEST-PLAN.md — Shared terminology: approval, approved, cellular
+- **Unverified Suggestion:** README.md → ACT-016 — Shared terminology: approval, decision, draft
+- **Unverified Suggestion:** README.md → ACT-017 — Shared terminology: approval, cellular, decision
+- **Unverified Suggestion:** README.md → TEST-PLAN.md — Shared terminology: approved, cellular, charging
 - **Unverified Suggestion:** README.md → README.md — Shared terminology: approval, approved, because
 - **Unverified Suggestion:** README.md → ACT-001 — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** README.md → ACT-002 — Shared terminology: feature, requirement, result
@@ -895,7 +1187,9 @@ No confirmed relationships recorded.
 - **Unverified Suggestion:** README.md → ACT-013 — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** README.md → ACT-014 — Shared terminology: feature, requirement, result
 - **Unverified Suggestion:** README.md → ACT-015 — Shared terminology: feature, requirement, result
-- **Unverified Suggestion:** README.md → TEST-PLAN.md — Shared terminology: antenna, approval, approved
+- **Unverified Suggestion:** README.md → ACT-016 — Shared terminology: antenna, approval, esp32-s3-a7670e-4g
+- **Unverified Suggestion:** README.md → ACT-017 — Shared terminology: approval, communication, esp32-s3-a7670e-4g
+- **Unverified Suggestion:** README.md → TEST-PLAN.md — Shared terminology: antenna, approved, battery
 - **Unverified Suggestion:** README.md → README.md — Shared terminology: approval, approved, because
 
 ## Git Development History
@@ -998,6 +1292,10 @@ No confirmed relationships recorded.
   - modified: Documentation-repo/PROJECT_STATUS.md
 - **2026-12-02T15:15:51+00:00** — updated documentation, filled in references, tested basic board and gnss connection — [`386feaf62091`](https://github.com/Fionn-Orourke/year4-proj/commit/386feaf62091ea8f73c75b9079bfc50db9132e5d) — Branches containing commit: main, origin/main
   - modified: Documentation-repo/PROJECT_OVERVIEW.md; modified: Documentation-repo/decisions/DECISION-LOG.md; modified: Documentation-repo/hardware/HARDWARE-INVESTIGATION.md; modified: Documentation-repo/ideas/IDEAS-REGISTER.md; modified: Documentation-repo/ideas/PROJECT-IDEAS.md; modified: Documentation-repo/progress/PROJECT-TIMELINE.md; modified: Documentation-repo/references/INDEX.md; added: Documentation-repo/references/REF-008.md; added: Documentation-repo/references/REF-009.md; added: Documentation-repo/references/REF-010.md; added: Documentation-repo/references/REF-011.md; added: Documentation-repo/references/archive/20261202T144709Z-inbox.md; modified: Documentation-repo/research/RESEARCH-INDEX.md; modified: Documentation-repo/risks/PROBLEM-RISK-REGISTER.md; modified: Documentation-repo/software/SOFTWARE-INVESTIGATION.md
+- **2026-12-02T15:17:19+00:00** — docs: update project status — [`e0ebf054654d`](https://github.com/Fionn-Orourke/year4-proj/commit/e0ebf054654d46e432475bbb11d6c5cf2d319d76) — Branches containing commit: main, origin/main
+  - modified: Documentation-repo/PROJECT_STATUS.md
+- **2026-12-09T12:52:36+00:00** — docs: update project documentation with GNSS and LTE test results — [`cabee8879fd9`](https://github.com/Fionn-Orourke/year4-proj/commit/cabee8879fd98d73041867404637bb6878bc942e) — Branches containing commit: main, origin/main
+  - modified: Documentation-repo/OUTSTANDING-CONFIRMATIONS.md; modified: Documentation-repo/decisions/DECISION-LOG.md; added: Documentation-repo/development/ACT-016.md; added: Documentation-repo/development/ACT-017.md; added: Documentation-repo/development/ACT-018,md; modified: Documentation-repo/hardware/HARDWARE-INVESTIGATION.md; modified: Documentation-repo/progress/PROJECT-TIMELINE.md; modified: Documentation-repo/references/inbox/REFERENCES.md; modified: Documentation-repo/research/RESEARCH-INDEX.md; modified: Documentation-repo/risks/PROBLEM-RISK-REGISTER.md; modified: Documentation-repo/software/SOFTWARE-INVESTIGATION.md; modified: Documentation-repo/testing/TEST-PLAN.md; modified: README.md; added: arduino/gnss_test/gnss_test.ino; added: arduino/lte_test/lte_test.ino; added: arduino/sketch_dec8b/sketch_dec8b.ino
 - Unrelated commit count: 0; Uncertain commit count: 8 — [Full Git history](https://github.com/Fionn-Orourke/year4-proj/commits)
 
 ## Validation Warnings
@@ -1035,11 +1333,13 @@ No confirmed relationships recorded.
 - https://docs.waveshare.com/ESP32-S3-A7670E-4G/Arduino: Successful response (in references/REF-008.md)
 - https://docs.waveshare.com/ESP32-S3-A7670E-4G/Windows: Successful response (in references/REF-008.md)
 - https://circuitdigest.com/article/what-is-sigfox-basics-architecture-and-security-features,: Confirmed broken link (HTTP 404) (in references/REF-003.md)
+- https://mayomesh.net/coverage/: Successful response (in research/RESEARCH-INDEX.md)
+- https://www.waveshare.com/ESP32-S3-A7670E-4G.htm: Successful response (in references/inbox/REFERENCES.md)
 - https://www.semtech.com/products/wireless-rf/lora-connect/sx1276?test=v2: Successful response (in references/archive/20261003T143708Z-inbox.md)
 
 ## Unclassified Records
 
-- **OUTSTANDING-CONFIRMATIONS.md** — Type: Markdown document; Outstanding Confirmations and Research — Reason: The file is outside a recognised status record directory.
+- **OUTSTANDING-CONFIRMATIONS.md** — Type: Markdown document; Outstanding Confirmations — Reason: The file is outside a recognised status record directory.
 - **PROJECT_OVERVIEW.md** — Type: Markdown document; LoRa + LTE Hiking SOS Tracker — Reason: The file is outside a recognised status record directory.
 - **hardware/HARDWARE-INVESTIGATION.md** — Type: Markdown document; Hardware Investigation Record — Reason: The file is outside a recognised status record directory.
 - **ideas/IDEAS-REGISTER.md** — Type: Markdown idea record; Ideas and Proposals Register — Reason: The file is outside a recognised status record directory.
@@ -1064,6 +1364,6 @@ No manually recorded actions currently available.
 
 ## Last Updated
 
-2026-12-02
+2026-12-09
 
 <!-- GENERATED:PROJECT_STATUS:END -->
