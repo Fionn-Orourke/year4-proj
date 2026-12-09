@@ -1,16 +1,15 @@
 # Engineering Decision Log
 
-**Status:** Historical decisions and recorded engineering directions. An accepted or current direction in this log does not automatically mean project-owner approval for a Feature Version or Master.
+**Status:** Historical decisions, current engineering directions and unresolved choices. Updated 9 December 2026.
 
 This log records:
 - Engineering decisions and their rationale.
 - Alternatives considered.
 - Changes in hardware direction.
 - Decisions that remain unresolved.
-- Decisions that have been superseded.
 - Evidence supporting each decision.
 
-A component being purchased, received or tested does not automatically constitute an engineering selection.
+A component being purchased, received or tested does not automatically constitute an engineering selection. A recorded engineering direction does not automatically constitute approval for a Feature Version or Master.
 
 ---
 
@@ -41,8 +40,8 @@ A component being purchased, received or tested does not automatically constitut
 - **Options:** LoRa only, LTE/SMS only, or hybrid.
 - **Outcome:** Hybrid LoRa plus LTE concept became the current broad direction.
 - **Status:** Working direction; communication priority unresolved; not a complete approved feature specification.
-- **Evidence:** Supplied project recovery history.
-- **Consequences:** Irish network compatibility, SMS functionality, power consumption, delivery latency and transport selection remain to be tested.
+- **Evidence:** Supplied project recovery history and December 2026 LTE/SMS testing.
+- **Consequences:** Basic LTE registration and SMS delivery have been demonstrated using Three Ireland. Communication priority, fallback behaviour, reliability, delivery latency and power consumption remain unresolved.
 
 ## DEC-004 - Investigate Waveshare ESP32-S3-A7670E-4G as controller and cellular platform
 
@@ -52,25 +51,42 @@ A component being purchased, received or tested does not automatically constitut
 - **Evidence:**
   - Supplied project recovery history.
   - Waveshare ESP32-S3-A7670E-4G manufacturer documentation.
-  - Hardware received and tested on 2 December 2026.
+  - Hardware received and tested during December 2026.
 - **Outcome:** Waveshare ESP32-S3-A7670E-4G became the current intended controller and cellular/GNSS development platform.
-- **Status:** Received; testing and research ongoing. Its basic ESP32 firmware upload and modem AT-command communication have been demonstrated.
+- **Status:** Received; basic ESP32, cellular and GNSS functionality demonstrated. Further integration and characterisation required.
 - **Consequences and outstanding work:**
-  - Irish LTE registration and SMS remain untested.
-  - GNSS position acquisition remains unverified.
+  - LTE registration and end-to-end SMS delivery have been demonstrated.
+  - GNSS 3D position acquisition has been demonstrated.
+  - GNSS accuracy, acquisition time and repeatability remain unmeasured.
   - Cellular peak current and battery runtime remain unmeasured.
   - GPIO/SPI compatibility with the intended LoRa module needs verification.
   - Simultaneous LTE, GNSS and LoRa operation remains untested.
 
-**Testing evidence from 2 December 2026:**
+**Initial testing evidence from 2 December 2026:**
 - ESP32-S3 firmware successfully compiled and uploaded.
-- USB serial communication confirmed through the CH343 interface on COM6.
+- USB serial communication confirmed through the CH343 interface.
 - A7670E modem responded to AT commands.
 - `AT+SIMCOMATI` identified the A7670E-FASE modem.
 - `AT+CGPSINFO` returned an empty position response.
 - `AT+CGPSFTM=1` returned `OK`; this did not demonstrate a successful GNSS fix.
 
-The modem identification and communication results are evidence of basic operation, not proof of complete cellular or GNSS functionality.
+**Additional testing evidence from 8–9 December 2026:**
+
+Cellular:
+- `AT+CPIN?` returned `READY`.
+- `AT+CSQ` returned `25,99`.
+- `AT+CEREG?` returned `0,1`, confirming home-network registration.
+- `AT+COPS?` returned operator code `27205` and access technology `7`, identifying Three Ireland LTE.
+- `AT+CGATT?` returned `1`, confirming packet-service attachment.
+- SMS text mode was enabled using `AT+CMGF=1`.
+- A test SMS was submitted successfully.
+- The destination handset received the test SMS, confirming end-to-end SMS delivery.
+
+GNSS:
+- `AT+CGNSSPWR?` confirmed GNSS power was enabled.
+- `AT+CGNSSINFO` returned a valid 3D position fix on 8 December 2026.
+
+These results demonstrate individual functions. They do not establish mobile internet connectivity, continuous GNSS performance, battery suitability or complete SOS operation.
 
 ## DEC-005 - Earlier Waveshare Core1262-868M LoRa direction
 
@@ -110,7 +126,7 @@ The modem identification and communication results are evidence of basic operati
   - Order and delivery information supplied by the project owner.
   - Seeed Wio-SX1262 manufacturer documentation.
 - **Outcome:** Wio-SX1262 for XIAO recorded as the current intended LoRa module for investigation.
-- **Status:** Current intended hardware direction; ordered, awaiting correct delivery and testing. This does not constitute a complete verified integration decision.
+- **Status:** Current intended hardware direction; correct delivery and testing outstanding. This does not constitute a complete verified integration decision.
 - **Consequences:**
   - Exact delivered variant must be confirmed.
   - SPI compatibility with the Waveshare controller must be checked.
@@ -141,17 +157,19 @@ The modem identification and communication results are evidence of basic operati
 
 ## DEC-010 - Record initial Waveshare hardware testing separately from full system validation
 
-- **Date:** 2 December 2026.
-- **Context:** Initial hardware bring-up established basic ESP32-S3 and A7670E modem communication, but did not demonstrate complete tracker functionality.
-- **Options:** Treat initial communication as proof of full board operation, or record individual verified functions and unresolved tests separately.
-- **Evidence:** Initial Arduino upload results and observed serial/AT-command responses.
+- **Date:** 2 December 2026; updated with additional evidence on 9 December 2026.
+- **Context:** Initial hardware bring-up established basic ESP32-S3 and A7670E modem communication. Subsequent tests demonstrated LTE registration, SMS delivery and GNSS position acquisition. These results still do not demonstrate complete tracker functionality.
+- **Options:** Treat individual successful tests as proof of full board operation, or record verified functions separately from outstanding tests.
+- **Evidence:** Arduino upload results and observed serial/AT-command responses from 2–9 December 2026.
 - **Outcome:** Only directly demonstrated functions are recorded as successful. Unperformed tests remain unverified.
 - **Status:** Evidence classification established; further testing required.
 - **Consequences:**
-  - ESP32 firmware upload and serial output can be recorded as successful.
-  - A7670E AT-command communication can be recorded as successful.
-  - LTE registration, SMS, GNSS position acquisition, LoRa, battery and end-to-end SOS remain unverified.
-  - Testing records must distinguish command acceptance from demonstrated hardware functionality.
+  - ESP32 firmware upload and serial communication are demonstrated.
+  - A7670E AT-command communication is demonstrated.
+  - Three Ireland LTE registration is demonstrated.
+  - End-to-end test SMS reception is demonstrated.
+  - GNSS 3D position acquisition is demonstrated.
+  - Mobile internet connectivity, LoRa, battery performance and complete SOS operation remain unverified.
 
 ---
 
@@ -173,11 +191,10 @@ The modem identification and communication results are evidence of basic operati
 | Documentation | Relationship |
 |---|---|
 | `hardware/HARDWARE-INVESTIGATION.md` | Technical component research and comparisons |
-| `risks/` | Problems, uncertainties and mitigations |
-| `testing/` | Test methods, evidence and results |
+| `risks/PROBLEM-RISK-REGISTER.md` | Problems, uncertainties and mitigations |
+| `testing/TEST-PLAN.md` | Test methods, evidence and results |
 | `progress/PROJECT-TIMELINE.md` | Chronological project events |
 | `references/` | Supporting source records |
 | `ideas/` | Unapproved concepts and alternatives |
 | `features/` | Approved Feature Version specifications |
 | `master/` | Master specification and its independent references |
-

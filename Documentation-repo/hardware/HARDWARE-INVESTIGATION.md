@@ -1,10 +1,10 @@
 # Hardware Investigation Record
 
-**Status:** Draft evidence and comparison. Hardware research and testing are ongoing. Hardware being investigated or tested is not automatically approved for a Feature Version or Master.
+**Status:** Active hardware investigation. The Waveshare ESP32-S3-A7670E-4G has demonstrated ESP32 operation, LTE registration, SMS delivery and GNSS position acquisition. The intended Wio-SX1262 LoRa module has not yet been received and tested. Full hardware integration and power characterisation remain outstanding.
 
 ## Purpose
 
-This document records hardware research throughout the development of the LoRa + LTE Hiking SOS Tracker.
+This document records hardware research throughout the development of the Multi-Bearer Wireless Safety Communicator.
 
 It includes:
 - Current and previously investigated hardware.
@@ -21,7 +21,7 @@ Historical hardware investigations are retained to explain how the hardware dire
 
 | Status | Meaning |
 |---|---|
-| Current intended hardware | The hardware currently intended for investigation and development. |
+| Current intended hardware | Hardware currently intended for investigation and development. |
 | Received | Physical hardware has been obtained. |
 | Testing | Some testing has started, but functionality has not been fully verified. |
 | Historical alternative | Previously investigated but not currently intended for development. |
@@ -38,7 +38,7 @@ For each component, record the exact model, evidence status, advantages, disadva
 ## 1.1 Nordic nRF9151 with MDBT50Q-U1MV2, custom PCB
 
 - **Status:** Historical option.
-- **Use case:** Cellular IoT controller and cellular modem route with custom RF and carrier board work.
+- **Use case:** Cellular IoT controller and cellular modem route with custom PCB development.
 - **Potential advantages:**
   - Purpose-built cellular and GNSS integration.
   - Greater control over custom PCB design.
@@ -87,7 +87,7 @@ For each component, record the exact model, evidence status, advantages, disadva
 
 ## 1.5 Waveshare ESP32-S3-A7670E-4G
 
-- **Status:** Received; current intended controller and cellular/GNSS platform. Basic hardware communication has been tested. Full functionality remains unverified.
+- **Status:** Received; current intended controller and cellular/GNSS platform. Initial LTE, SMS and GNSS tests have passed.
 
 ### Main components
 
@@ -100,19 +100,19 @@ For each component, record the exact model, evidence status, advantages, disadva
 ### Potential advantages
 
 - Combines the ESP32-S3 controller and cellular modem on one development board.
-- Supports LTE Cat-1, 2G, SMS and GNSS according to the manufacturer.
+- Supports LTE Cat-1, 2G, SMS and GNSS according to manufacturer documentation.
 - Provides an onboard battery holder, charging circuitry, battery measurement and solar charging interface.
 - Provides GPIO connections for external peripherals such as the intended LoRa module.
 - Reduces the need to design a custom controller and cellular modem PCB at the current development stage.
 
 ### Potential disadvantages and limitations
 
-- SMS support on Irish networks has not been tested.
 - LTE peak current and battery runtime have not been measured.
-- GNSS satellite acquisition and position reporting have not been demonstrated.
+- GNSS accuracy, repeatability and time to first fix have not been characterised.
 - Simultaneous LTE, GNSS and LoRa operation requires investigation.
 - Exact available GPIO and SPI connections need to be checked against the board pinout.
-- Antenna performance and placement require testing.
+- Antenna performance and placement require further testing.
+- Complete operation from a battery has not yet been demonstrated.
 
 ### Reason for current direction
 
@@ -121,33 +121,104 @@ Provides a practical starting platform for developing the cellular, GNSS and con
 ### Hardware received and initial testing
 
 - Board received and connected to a computer over USB.
-- USB serial interface identified as USB-Enhanced-SERIAL CH343 on COM6.
+- USB serial interface identified as USB-Enhanced-SERIAL CH343.
 - ESP32-S3 sketch successfully compiled and uploaded using Arduino IDE.
-- Serial output confirmed at 115200 baud with USB CDC On Boot disabled.
+- Serial communication confirmed at 115200 baud.
 - Communication with the A7670E modem was established through the ESP32-to-modem serial interface.
 - `AT+SIMCOMATI` identified the modem as A7670E-FASE.
 - Reported firmware revision: `A011B05A7670M7_F`.
-- `AT+CGPSINFO` returned an empty position response.
-- `AT+CGPSFTM=1` returned `OK`. This confirms command acceptance, not successful GNSS operation or a position fix.
+- Modem UART communication tested using GPIO17 and GPIO18.
+- GPIO21 used as the modem power-control output and driven HIGH.
 
-### Testing limitations
+### LTE and SMS testing
 
-- No SIM card was available during the initial tests.
-- No external battery was available during the initial tests.
-- LTE registration and SMS have not been tested.
-- GNSS power-on has not yet been confirmed.
-- No satellite acquisition or position fix has been confirmed.
-- Battery runtime and peak current have not been measured.
+A SIM was inserted and the modem was tested on Three Ireland.
+
+Observed results:
+
+| Test | Result |
+|---|---|
+| SIM recognition | `AT+CPIN?` returned `READY` |
+| Signal quality | `AT+CSQ` returned `25,99` |
+| LTE registration | `AT+CEREG?` returned `0,1` |
+| Network operator | `AT+COPS?` returned `27205`, LTE access technology `7` |
+| Packet-service attachment | `AT+CGATT?` returned `1` |
+| SMS text mode | `AT+CMGF?` returned `1` |
+| SMS submission | `+CMGS: 1`, followed by `OK` |
+| Recipient reception | Test SMS received on destination handset |
+
+**Result:** Initial LTE registration and end-to-end SMS delivery demonstrated.
+
+These results establish basic cellular and SMS operation under the tested conditions. They do not establish mobile internet connectivity, long-term network reliability, peak current or automated SOS operation.
+
+### GNSS testing
+
+The GNSS receiver was enabled using:
+
+```text
+AT+CGNSSPWR=1
+```
+
+The modem returned `OK`.
+
+The receiver status was checked using:
+
+```text
+AT+CGNSSPWR?
+```
+
+Observed response:
+
+```text
++CGNSSPWR: 1,0,1,0
+```
+
+Position information was requested using:
+
+```text
+AT+CGNSSINFO
+```
+
+Initial queries returned empty position fields while acquiring satellites. A subsequent query returned a valid 3D position fix.
+
+The returned record indicated:
+- 3D fix.
+- 12 GPS satellites.
+- 2 BeiDou satellites.
+- Valid latitude and longitude fields.
+- Altitude and movement information.
+- Position-quality information.
+
+**Result:** GNSS receiver power-on and an initial 3D position fix demonstrated.
+
+Exact coordinates have been excluded from this public record.
+
+This does not establish GNSS accuracy, repeatability, time to first fix, continuous tracking or indoor performance.
+
+### Development computer configuration
+
+The board has been tested on two computers.
+
+The current Windows 11 development computer uses:
+- Arduino IDE.
+- `esp32` board package by Espressif Systems.
+- `ESP32S3 Dev Module`.
+- 16MB flash configuration.
+- COM14 on the current USB connection.
+- 115200 baud Serial Monitor.
+
+COM port numbers are computer- and connection-dependent.
 
 ### Remaining investigations
 
-- Verify LTE registration and SMS functionality using an appropriate SIM.
-- Confirm GNSS receiver power-on.
-- Test satellite acquisition and position fix outdoors.
-- Measure current consumption during modem startup, transmission and idle operation.
+- Measure current consumption during modem startup, registration and SMS transmission.
+- Verify battery operation and charging behaviour.
+- Characterise GNSS accuracy, TTFF and repeatability.
+- Test simultaneous LTE and GNSS operation.
 - Verify available GPIO and SPI connections for the intended LoRa module.
-- Confirm antenna requirements and the board's power-management behaviour.
+- Confirm antenna requirements and board power-management behaviour.
 - Investigate LTE/GNSS/LoRa coexistence.
+- Test mobile data/APN configuration if required.
 - Confirm the exact board revision and relevant hardware specifications.
 
 **Manufacturer documentation:** https://docs.waveshare.com/ESP32-S3-A7670E-4G
@@ -362,31 +433,43 @@ Keep this component separate from the intended LoRa architecture. Its receipt do
 
 ## 3.1 GNSS
 
-- **Status:** Required for planned position reporting; functionality not yet verified.
+- **Status:** Initial position acquisition demonstrated; further characterisation required.
 - **Purpose:** Obtain geographical coordinates for SOS messages and location reporting.
 - **Hardware platform:** GNSS functionality is provided by the A7670E cellular module on the Waveshare board.
-- **Testing:** Initial `AT+CGPSINFO` query returned an empty position response.
-- **Limitations:** GNSS power-on, satellite acquisition, position fix and update performance remain unverified.
-- **Remaining investigations:**
-  - Confirm GNSS receiver power-on.
-  - Confirm satellite visibility and acquisition.
-  - Test outdoors with a clear view of the sky.
-  - Measure time to first fix.
-  - Investigate GNSS performance when LTE is active.
-  - Confirm antenna placement and orientation.
+
+### Testing evidence
+
+- GNSS receiver enabled using `AT+CGNSSPWR=1`.
+- GNSS status queried using `AT+CGNSSPWR?`.
+- Receiver status returned `+CGNSSPWR: 1,0,1,0`.
+- Initial position queries returned empty fields while acquiring satellites.
+- A subsequent `AT+CGNSSINFO` query returned a valid 3D position fix.
+- The returned information included GPS and BeiDou satellite counts, position, altitude and position-quality information.
+
+**Result:** Initial GNSS 3D fix demonstrated.
+
+### Remaining investigations
+
+- Measure time to first fix.
+- Assess position accuracy against a known reference.
+- Assess repeatability over multiple acquisitions.
+- Investigate performance in obstructed and indoor environments.
+- Test continuous position updates.
+- Investigate GNSS performance while LTE is transmitting.
+- Confirm antenna specifications and placement.
 
 ## 3.2 GNSS ceramic antenna
 
-- **Status:** Received and connected during initial Waveshare board testing.
+- **Status:** Received and used during successful GNSS testing.
 - **Physical description:** Yellow ceramic antenna with a u.FL-style connector.
 - **Connection:** Connected to the board's GNSS antenna connector.
-- **Testing:** An initial GNSS information query returned no valid position.
-- **Limitations:** Successful satellite acquisition or position fix has not been demonstrated.
+- **Testing:** A valid GNSS 3D fix was obtained using the board and connected antenna.
+- **Limitations:** The test does not establish the antenna's accuracy performance, gain, sensitivity or suitability in the final enclosure.
 - **Remaining investigations:**
   - Confirm antenna specifications and frequency range.
   - Verify whether the antenna is active or passive.
   - Confirm any required antenna bias supply.
-  - Test outdoors with a clear view of the sky.
+  - Investigate performance under different sky-view conditions.
   - Verify correct orientation and connector seating.
 
 ## 3.3 FPC antenna
@@ -405,26 +488,34 @@ Do not describe the FPC antenna as a confirmed LTE antenna until its specificati
 
 ## 3.4 Cellular antenna
 
-- **Status:** Antenna requirements require further verification.
+- **Status:** LTE operation demonstrated; antenna characterisation outstanding.
 - **Purpose:** Cellular LTE communication through the A7670E modem.
-- **Remaining investigations:**
-  - Confirm supported LTE bands for the A7670E-FASE.
-  - Confirm suitable antenna frequency coverage.
-  - Confirm connector type and polarity.
-  - Investigate antenna placement and separation from GNSS and LoRa antennas.
-  - Investigate cellular performance in the intended enclosure.
+
+The successful Three Ireland registration and SMS test demonstrate basic cellular operation using the test setup. They do not establish antenna gain, radiation performance or performance inside the final enclosure.
+
+### Remaining investigations
+
+- Confirm supported LTE bands for the A7670E-FASE.
+- Confirm suitable antenna frequency coverage.
+- Confirm connector type and polarity.
+- Investigate antenna placement and separation from GNSS and LoRa antennas.
+- Investigate cellular performance in the intended enclosure.
+- Measure performance under different signal conditions.
 
 ## 3.5 LoRa antenna
 
 - **Status:** Not yet verified with the intended Wio-SX1262.
 - **Purpose:** 868 MHz LoRa communication.
-- **Requirements:**
-  - Suitable 868 MHz antenna.
-  - Correct connector and cable arrangement.
-  - Suitable ground-plane and mounting arrangement where required.
-  - Appropriate antenna placement for the enclosure.
-  - Compliance with applicable European frequency and transmit-power restrictions.
-- **Remaining:** Confirm the antenna supplied with or recommended for the Wio-SX1262.
+
+### Requirements
+
+- Suitable 868 MHz antenna.
+- Correct connector and cable arrangement.
+- Suitable ground-plane and mounting arrangement where required.
+- Appropriate antenna placement for the enclosure.
+- Compliance with applicable European frequency and transmit-power restrictions.
+
+**Remaining:** Confirm the antenna supplied with or recommended for the Wio-SX1262.
 
 ---
 
@@ -584,6 +675,13 @@ The project later moved towards the Wio-SX1262 for XIAO as the intended LoRa mod
 
 The Waveshare ESP32-S3-A7670E-4G board was received and basic ESP32 and modem communication was demonstrated.
 
+Subsequent testing confirmed:
+- LTE registration on Three Ireland.
+- Packet-service attachment.
+- Successful SMS submission and recipient handset reception.
+- GNSS receiver power-on.
+- A valid GNSS 3D position fix.
+
 The board is being used to investigate the controller, cellular and GNSS functions.
 
 This does not establish that all board functionality has been verified.
@@ -599,92 +697,4 @@ The LAMBDA68-9D is documented separately and is not treated as a replacement for
 ## 6.5 Initial hardware testing
 
 Initial USB and serial communication testing established:
-- ESP32-S3 firmware could be compiled and uploaded.
-- Serial communication through the CH343 interface worked.
-- The A7670E modem responded to AT commands.
-- The modem model and firmware revision were identified.
-- An initial GNSS information query returned no valid position.
-
-GNSS acquisition, LTE registration, SMS, LoRa communication and battery operation remain to be tested.
-
----
-
-# 7. Outstanding hardware investigations
-
-The following items require further work before the hardware architecture can be considered fully validated.
-
-| ID | Investigation | Current status |
-|---|---|---|
-| HW-001 | Verify Waveshare A7670E LTE registration | Not tested |
-| HW-002 | Verify SMS functionality on an Irish network | Not tested |
-| HW-003 | Confirm GNSS receiver power-on | Not confirmed |
-| HW-004 | Test GNSS satellite acquisition outdoors | Not completed |
-| HW-005 | Obtain a valid GNSS position fix | Not completed |
-| HW-006 | Verify Wio-SX1262 delivery and exact model | Awaiting correct delivery |
-| HW-007 | Test Wio-SX1262 SPI communication | Not started |
-| HW-008 | Verify 868 MHz LoRa antenna compatibility | Not completed |
-| HW-009 | Verify available GPIO and SPI connections | Not completed |
-| HW-010 | Measure cellular peak current | Not tested |
-| HW-011 | Measure LoRa transmit current | Not tested |
-| HW-012 | Test battery operation and charging | Not tested |
-| HW-013 | Investigate LTE/GNSS/LoRa coexistence | Not tested |
-| HW-014 | Identify the FPC antenna and supported bands | Unverified |
-| HW-015 | Confirm GNSS ceramic antenna specifications | Unverified |
-| HW-016 | Investigate final enclosure and antenna placement | Not started |
-
-These identifiers are investigation tracking labels, not approvals or feature commitments. If the repository already has a formal ID system for hardware investigations, these should be replaced with the appropriate IDs.
-
----
-
-# 8. Hardware evidence requirements
-
-Technical claims should be supported by evidence wherever possible.
-
-Useful evidence includes:
-
-- Manufacturer datasheets.
-- Manufacturer product pages.
-- Carrier-board schematics.
-- Pinout diagrams.
-- LTE band and GNSS specifications.
-- Antenna requirements and connector drawings.
-- Absolute maximum voltage and peak current values.
-- Physical interface measurements.
-- Photographs of received components and connections.
-- Serial monitor output.
-- Firmware upload logs.
-- Test results.
-- Power measurements.
-- RF and range measurements.
-- Battery runtime measurements.
-
-## Evidence rules
-
-1. Distinguish manufacturer specifications from measured results.
-2. Distinguish expected functionality from demonstrated functionality.
-3. Do not mark hardware as tested successfully without supporting evidence.
-4. Record failed or incomplete tests rather than omitting them.
-5. Keep incorrect deliveries and historical alternatives visible.
-6. Do not invent component rejection reasons.
-7. Link relevant test records, decisions, risks and timeline entries where they exist.
-8. Keep component research separate from Feature Version and Master approval.
-
----
-
-# 9. Related documentation
-
-Relevant information should also be recorded in the appropriate existing project documents:
-
-| Information | Documentation location |
-|---|---|
-| Hardware specifications and comparisons | `hardware/HARDWARE-INVESTIGATION.md` |
-| Technical decisions and their rationale | `decisions/` |
-| Problems and potential failure modes | `risks/` |
-| Historical events and milestones | `progress/PROJECT-TIMELINE.md` |
-| Hardware tests and measured results | `testing/` |
-| Possible alternative hardware and features | `ideas/` |
-| Supporting source material | `references/` |
-| Approved Feature Version scope | `features/` |
-| Approved Master scope and references | `master/` |
-
-This document is a hardware research and evidence record. It does not independently approve a component, feature or architecture for a Feature Version or Master.
+- ESP32-S3 firmware could

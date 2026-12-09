@@ -1,0 +1,60 @@
+---
+id: ACT-018
+type: activity
+title: Windows 11 Arduino development environment setup
+status: Draft
+created: 2026-12-09
+updated: 2026-12-09
+source: manual
+---
+
+# ACT-018 - Windows 11 Arduino development environment setup
+
+Date: 2026-12-09  
+Type: Software Development and Environment Setup  
+Status: Recorded  
+Platform: Windows 11
+
+## What I Did
+
+- Set up the Arduino development environment on a different Windows 11 computer.
+- Installed and configured Arduino IDE.
+- Installed the ESP32 board support package from Espressif Systems.
+- Selected the ESP32-S3 Dev Module.
+- Configured the serial connection and selected COM14.
+- Configured the board's flash size.
+- Uploaded and ran ESP32-S3 test firmware.
+- Continued development and testing of the A7670E modem through the Arduino environment.
+
+## Result
+
+The development environment was successfully configured and used to upload and run firmware on the ESP32-S3 board.
+
+The board's flash configuration was corrected to 16 MB (128 Mb).
+
+## Problems / Issues
+
+An initial firmware boot failure occurred because the selected flash size was 32 MB, while the board has 16 MB.
+
+The configuration was corrected by selecting:
+
+Tools → Flash Size → 16MB (128Mb)
+
+The Arduino IDE also displayed a disconnected status after some upload and serial-monitor operations. This may relate to serial-port reconnection and should be monitored during further development.
+
+## Evidence
+
+- Arduino IDE installation on Windows 11.
+- ESP32 board package: esp32 by Espressif Systems.
+- Board selection: ESP32S3 Dev Module.
+- Serial port: COM14.
+- Flash size: 16 MB.
+- Arduino source folder: `arduino/`
+
+## Related Records
+
+- Task: Embedded software development environment
+- Requirement: ESP32-S3 firmware development
+- Feature / Version: Not assigned
+- Decision: No version approval
+- Test: Firmware upload and serial communication tests

@@ -1,107 +1,182 @@
 # Research Index
 
-**Status:** Central index of project research areas, supporting records, and registered sources. Research entries document investigation and evidence; they do not automatically approve a component, feature, or architecture.
+**Status:** Active research register  
+**Last reviewed:** 9 December 2026
 
-## 1. General references
+This document indexes the research being carried out for the Multi-Bearer Wireless Safety Communicator project.
 
-Existing stable general reference IDs are preserved in [../references/INDEX.md](../references/INDEX.md):
+Research findings do not automatically constitute approved requirements, features or architecture decisions.
 
-- REF-001 through REF-006: previously registered external sources.
-- REF-007: supplied internal project recovery source.
+## 1. Reference management
 
-New sources should be registered in the reference system before being relied upon as formal project evidence.
+The authoritative reference register is:
 
-The reference index is the authoritative list of reference IDs and their associated source records.
+- [Reference Index](../references/INDEX.md)
+- [Reference Inbox](../references/inbox/REFERENCES.md)
+
+Existing reference records:
+
+| Reference | Subject |
+|---|---|
+| REF-001 | Semtech SX1276 |
+| REF-002 | SOSync emergency communication concept |
+| REF-003 | Sigfox technology |
+| REF-004 | Cellular LPWAN |
+| REF-005 | The Things Network Ireland |
+| REF-006 | GSM communications |
+| REF-007 | Recovered project history |
+| REF-008 | Waveshare ESP32-S3-A7670E-4G technical documentation |
+| REF-009 | Seeed Wio-SX1262 |
+| REF-010 | RF Solutions LAMBDA68 datasheet |
+| REF-011 | SIMCom A76XX AT Command Manual |
+| REF-012 | Waveshare ESP32-S3-A7670E-4G product page — pending registration |
+| REF-013 | Mayo Mesh coverage map — pending registration |
+
+REF-012 and REF-013 are proposed IDs until the reference processor confirms their allocation.
 
 ## 2. Hardware research
 
-| Research area | Main record | Current investigation |
+| Research area | Current position | Outstanding work |
 |---|---|---|
-| LoRa radio families and modules | [HARDWARE-INVESTIGATION.md](../hardware/HARDWARE-INVESTIGATION.md) | Wio-SX1262 for XIAO; historical Core1262 and alternative radios |
-| Cellular/controller boards | [HARDWARE-INVESTIGATION.md](../hardware/HARDWARE-INVESTIGATION.md) | Waveshare ESP32-S3 A7670E |
-| Incorrectly supplied LoRa hardware | [HARDWARE-INVESTIGATION.md](../hardware/HARDWARE-INVESTIGATION.md) | RF Solutions LAMBDA68-9D, separate evaluation |
-| GNSS and antennas | [HARDWARE-INVESTIGATION.md](../hardware/HARDWARE-INVESTIGATION.md) | GNSS acquisition, antenna suitability, cellular antenna verification |
-| Batteries and power | [HARDWARE-INVESTIGATION.md](../hardware/HARDWARE-INVESTIGATION.md) | Battery selection, peak current, charging and runtime |
-| Enclosure and mechanical design | [HARDWARE-INVESTIGATION.md](../hardware/HARDWARE-INVESTIGATION.md) | Environmental protection, connectors and antenna placement |
+| Main controller | Waveshare ESP32-S3-A7670E-4G received and tested | Further integration and power testing |
+| Cellular modem | A7670E LTE registration demonstrated | Reliability, coverage and data connectivity |
+| GNSS | Valid 3D position fix demonstrated | Accuracy, TTFF and repeatability |
+| LoRa | Wio-SX1262 for XIAO is intended hardware | Delivery, pinout and integration |
+| Alternative LoRa hardware | LAMBDA68-9D received incorrectly | Separate technical evaluation only |
+| Antennas | GNSS ceramic antenna used successfully for initial fix | Cellular and LoRa antenna verification |
+| Battery | No final selection verified | Capacity, protection, current and runtime |
+| Enclosure | Conceptual investigation | Mechanical and environmental testing |
 
-## 3. Software research
+Main record: [Hardware Investigation](../hardware/HARDWARE-INVESTIGATION.md).
 
-| Research area | Main record | Investigation |
-|---|---|---|
-| MCU development environment | [SOFTWARE-INVESTIGATION.md](../software/SOFTWARE-INVESTIGATION.md) | Arduino IDE, ESP32 board package and possible ESP-IDF use |
-| LoRa software | [SOFTWARE-INVESTIGATION.md](../software/SOFTWARE-INVESTIGATION.md) | SX1262 drivers, packet handling and acknowledgements |
-| Meshtastic | [SOFTWARE-INVESTIGATION.md](../software/SOFTWARE-INVESTIGATION.md) | Hardware and firmware compatibility |
-| Cellular software | [SOFTWARE-INVESTIGATION.md](../software/SOFTWARE-INVESTIGATION.md) | A7670E AT commands, registration and SMS |
-| GNSS software | [SOFTWARE-INVESTIGATION.md](../software/SOFTWARE-INVESTIGATION.md) | Receiver control, position acquisition and validation |
-| SOS firmware | [SOFTWARE-INVESTIGATION.md](../software/SOFTWARE-INVESTIGATION.md) | State machine, button handling and alert workflow |
-| Power management | [SOFTWARE-INVESTIGATION.md](../software/SOFTWARE-INVESTIGATION.md) | Sleep, wake-up and power-aware operation |
+## 3. Cellular research
 
-## 4. System architecture and engineering decisions
+The Waveshare A7670E platform has demonstrated:
 
-- [PROJECT_OVERVIEW.md](../PROJECT_OVERVIEW.md) — overall project purpose, current hardware investigation and unresolved architecture.
-- [DECISION-LOG.md](../decisions/DECISION-LOG.md) — historical and proposed engineering decisions.
-- [IDEAS-REGISTER.md](../ideas/IDEAS-REGISTER.md) — alternative concepts and possible features.
-- [PROJECT-IDEAS.md](../ideas/PROJECT-IDEAS.md) — earlier project ideas and concepts.
-- [Project-Concept.md](../ideas/Project-Concept.md) — original concept and historical direction.
+- AT-command communication.
+- SIM recognition.
+- Three Ireland LTE registration.
+- Good reported signal during testing.
+- Packet-service attachment.
+- SMS text-mode configuration.
+- Successful SMS transmission and reception.
 
-## 5. Requirements, risks and testing
+Outstanding research:
 
-- [REQUIREMENTS-DRAFT.md](../requirements/REQUIREMENTS-DRAFT.md) — proposed and unresolved system requirements.
-- [PROBLEM-RISK-REGISTER.md](../risks/PROBLEM-RISK-REGISTER.md) — technical risks, known problems and unresolved uncertainties.
-- [TEST-PLAN.md](../testing/TEST-PLAN.md) — planned and recorded verification activities.
-- [PROJECT-TIMELINE.md](../progress/PROJECT-TIMELINE.md) — chronological development and research history.
+- LTE coverage in intended hiking locations.
+- SIM provisioning and service limitations.
+- Mobile data and APN configuration.
+- SMS delivery reliability.
+- Recovery after network loss.
+- Peak current during transmission.
+- Simultaneous cellular and GNSS operation.
 
-## 6. Current hardware research priorities
+Main record: [Software Investigation](../software/SOFTWARE-INVESTIGATION.md).
 
-1. Complete initial GNSS testing on the Waveshare ESP32-S3 A7670E board.
-2. Verify A7670E cellular registration and SMS operation using an appropriate SIM.
-3. Receive and inspect the intended Wio-SX1262 for XIAO.
-4. Verify the LoRa module's exact frequency variant, interface and antenna requirements.
-5. Investigate power supply capability and LTE peak-current behaviour.
-6. Establish GPIO/SPI integration and physical antenna arrangements.
-7. Test LoRa and LTE operation independently before investigating simultaneous operation.
+## 4. GNSS research
 
-These are investigation priorities, not approved feature commitments.
+A valid GNSS 3D position fix was obtained on 8 December 2026.
 
-## 7. Research evidence and traceability
+Outstanding research:
 
-Research should be traceable through the following records:
+- Time to first fix.
+- Position accuracy.
+- Repeatability.
+- Performance under obstructed sky conditions.
+- Continuous tracking.
+- Cellular and GNSS coexistence.
+- Antenna performance.
 
-| Record type | Purpose |
+Main records:
+- [Hardware Investigation](../hardware/HARDWARE-INVESTIGATION.md)
+- [Software Investigation](../software/SOFTWARE-INVESTIGATION.md)
+- [Test Plan](../testing/TEST-PLAN.md)
+
+## 5. LoRa and community network research
+
+The intended LoRa hardware is the Wio-SX1262 for XIAO.
+
+Research areas:
+
+- SX1262 radio operation.
+- SPI communication.
+- 868 MHz configuration and regulatory requirements.
+- Antenna selection.
+- Range and packet reliability.
+- Meshtastic compatibility.
+- MeshCore compatibility.
+- Existing Irish community infrastructure.
+
+### Mayo Mesh
+
+Source: https://mayomesh.net/coverage/
+
+The Mayo Mesh coverage map is a research source for investigating existing community mesh infrastructure in Ireland.
+
+Questions to investigate:
+
+1. What radio hardware and firmware does the network use?
+2. Which frequency and regional configuration are used?
+3. Is the network based on MeshCore?
+4. Are compatible nodes present in areas relevant to hiking?
+5. Can the intended Wio-SX1262 hardware communicate with the network?
+6. Does the network provide a suitable route for emergency messages?
+7. What limitations apply to coverage, infrastructure availability and message delivery?
+
+A coverage map is not proof of connectivity from the project hardware. Actual compatibility and field testing are required.
+
+Main records:
+- [Hardware Investigation](../hardware/HARDWARE-INVESTIGATION.md)
+- [Software Investigation](../software/SOFTWARE-INVESTIGATION.md)
+
+## 6. Power and battery research
+
+No complete power assessment has been performed.
+
+Research requirements:
+
+- ESP32-S3 operating current.
+- A7670E idle and transmission current.
+- GNSS operating current.
+- LoRa receive and transmission current.
+- Combined operating current.
+- Battery capacity and discharge rating.
+- Charging and protection circuitry.
+- Expected operating runtime.
+- Sleep and low-power modes.
+
+## 7. Software research
+
+| Area | Investigation |
 |---|---|
-| Reference records | Identify the source material and its origin |
-| Hardware investigation | Record component research, comparisons and hardware status |
-| Software investigation | Record software approaches, compatibility and implementation status |
-| Decision log | Preserve engineering decisions and their evidence |
-| Problem/Risk Register | Track unresolved technical issues and risks |
-| Test records | Record methods, results and supporting evidence |
-| Project timeline | Preserve chronological development history |
+| ESP32-S3 | Arduino IDE and ESP32 board package |
+| Modem interface | Hardware UART and AT commands |
+| SMS | Text mode, message submission and reception |
+| GNSS | GNSS power and position acquisition |
+| LoRa | SX1262 driver and SPI interface |
+| SOS logic | Activation, cancellation and alert workflow |
+| Communication | Transport selection and fallback |
+| Power management | Sleep, wake-up and battery monitoring |
 
-Where practical, research findings should identify:
+## 8. Testing and evidence
 
-- The question or problem being investigated.
-- The source or evidence used.
-- Relevant component or software version.
-- Findings and limitations.
-- Remaining uncertainty.
-- Related decisions, risks and tests.
+Testing records are maintained separately from general research.
 
-## 8. Reference governance
+See:
+- [Test Plan](../testing/TEST-PLAN.md)
+- [Risk Register](../risks/PROBLEM-RISK-REGISTER.md)
+- [Decision Log](../decisions/DECISION-LOG.md)
+- [Project Timeline](../progress/PROJECT-TIMELINE.md)
 
-- Research does not constitute approval.
-- Existing and new references may support a future decision but are not automatically associated with an approved Feature Version or Master.
-- Each Feature Version must maintain its own reference list.
-- Master must maintain its own independent reference list.
-- A reference should only be included in a version's reference list when it directly supports that version.
-- Historical references should be retained when they explain previous investigations or changes in direction.
-- A source relating to one component must not be attributed to another component.
-- Test results must be supported by actual evidence; planned tests must not be presented as completed tests.
-- Unverified findings must remain explicitly identified as unverified.
+Only completed tests supported by evidence should be marked Passed.
 
-## 9. Outstanding research governance
+## 9. Research governance
 
-- Register missing manufacturer datasheets and technical manuals.
-- Verify that each hardware source is associated with the correct component.
-- Add source references to individual research findings as they are investigated.
-- Maintain separate reference lists for Feature Versions and Master.
-- Preserve historical sources when components or approaches are superseded.
+1. Preserve original sources and their reference IDs.
+2. Keep unverified information clearly labelled.
+3. Separate manufacturer claims from measured results.
+4. Record limitations and contradictory specifications.
+5. Link research to related tests and decisions.
+6. Retain historical research when a component or approach is superseded.
+7. Do not treat research as approval for a Feature Version.
+8. Maintain independent reference lists for each Feature Version and Master.

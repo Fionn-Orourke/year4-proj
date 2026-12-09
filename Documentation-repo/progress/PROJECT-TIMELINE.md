@@ -84,34 +84,133 @@
 - `AT+CGPSINFO` returned an empty position response.
 - `AT+CGPSFTM=1` returned `OK`.
 
-**Result:** Modem AT-command communication demonstrated. GNSS functionality and position acquisition were not demonstrated.
+**Result:** Modem AT-command communication demonstrated. GNSS functionality and position acquisition were not demonstrated during this session.
 
-### GNSS investigation
+## 8 December 2026 – GNSS position acquisition
 
-- GNSS ceramic antenna was connected to the dedicated GNSS connector.
-- Initial position query returned no valid coordinates.
-- Acceptance of `AT+CGPSFTM=1` did not establish that the receiver was powered or acquiring satellites.
-- GNSS power-on, satellite detection, time to first fix and valid position acquisition remain unverified.
+### GNSS receiver initialisation
+
+- Continued development using the Waveshare ESP32-S3-A7670E-4G.
+- GNSS ceramic antenna connected to the dedicated GNSS connector.
+- GNSS receiver enabled using `AT+CGNSSPWR=1`.
+- Receiver status checked using `AT+CGNSSPWR?`.
+- Initial `AT+CGNSSINFO` queries returned empty position fields while acquiring satellites.
+
+### GNSS position fix
+
+A subsequent `AT+CGNSSINFO` query returned a valid position record.
+
+The reported information included:
+- 3D position fix.
+- 12 GPS satellites.
+- 2 BeiDou satellites.
+- Valid latitude and longitude fields.
+- Altitude and movement information.
+- Position-quality information.
+
+**Result:** Initial GNSS 3D position acquisition demonstrated.
+
+Exact coordinates have been excluded from this public timeline.
 
 ### Testing limitations
 
-The following were not tested during this session:
+The session did not establish:
+- GNSS accuracy.
+- Repeatability.
+- Time to first fix.
+- Indoor performance.
+- Continuous tracking performance.
+- GNSS and LTE simultaneous operation.
 
-- LTE network registration.
-- SMS transmission and reception.
-- Irish mobile network compatibility.
-- GNSS position fix.
-- LoRa communication.
-- Battery operation.
-- Charging and solar charging.
-- Cellular peak current.
-- Battery runtime.
-- Complete SOS operation.
+## 9 December 2026 – LTE registration and SMS delivery
+
+### Development environment
+
+- Continued development on a Windows 11 computer.
+- Arduino IDE configured with the Espressif ESP32 board package.
+- Board selected as ESP32S3 Dev Module.
+- Flash size configured to 16MB after correcting an initial 32MB configuration error.
+- Current serial connection identified as COM14.
+- Modem UART communication tested at 115200 baud using GPIO17 and GPIO18.
+- GPIO21 used for modem power control.
+
+### SIM and LTE testing
+
+A SIM was inserted into the Waveshare board and tested on Three Ireland.
+
+The following results were observed:
+
+| Test | Result |
+|---|---|
+| SIM recognition | `AT+CPIN?` returned `READY` |
+| Signal quality | `AT+CSQ` returned `25,99` |
+| LTE registration | `AT+CEREG?` returned `0,1` |
+| Network operator | `AT+COPS?` returned `27205`, LTE access technology `7` |
+| Packet-service attachment | `AT+CGATT?` returned `1` |
+
+**Result:** LTE home-network registration and packet-service attachment demonstrated.
+
+### SMS configuration and transmission
+
+- SMS text mode enabled using `AT+CMGF=1`.
+- SMS mode verified using `AT+CMGF?`.
+- SMS service-centre configuration queried.
+- A dedicated Arduino sketch was used to transmit a test SMS.
+- Modem returned `+CMGS: 1` followed by `OK`.
+- The destination handset received the test message.
+
+**Result:** End-to-end SMS delivery confirmed by the recipient handset.
+
+This demonstrates basic SMS communication using the tested SIM and network. It does not establish mobile internet connectivity or automated SOS message delivery.
+
+## 9 December 2026 – Windows repository synchronisation
+
+- Resolved a Git remote-reference update issue on the Windows development computer by setting `windows.appendAtomically` to `false` in Git configuration.
+- Successfully fetched the latest remote changes.
+- Compared local and remote history.
+- Confirmed that the remote branch contained newer documentation commits.
+- Successfully fast-forwarded the local `main` branch using `git pull --ff-only year4-proj main`.
+- Local Windows repository updated to commit `e0ebf05`.
+- Existing untracked `arduino/` directory remained present after synchronisation.
+- Confirmed that the local branch was up to date with `year4-proj/main`.
+
+**Result:** Windows working copy synchronised with the GitHub repository without a merge or rebase.
+
+## Current development position – 9 December 2026
+
+### Demonstrated
+
+- Repository and documentation infrastructure established.
+- ESP32-S3 firmware upload and serial communication.
+- A7670E modem identification and AT-command communication.
+- SIM recognition.
+- Three Ireland LTE registration.
+- Packet-service attachment.
+- SMS text-mode configuration.
+- SMS submission and actual recipient handset reception.
+- GNSS receiver power-on.
+- GNSS 3D position acquisition.
+
+### Not yet demonstrated
+
+- LoRa module integration.
+- LoRa packet transmission and reception.
+- Meshtastic integration.
+- GNSS accuracy and repeatability.
+- GNSS time to first fix.
+- LTE/GNSS coexistence.
+- Mobile internet or APN data session.
+- Battery-powered operation and runtime.
+- Peak current and power stability.
+- Automated SOS activation and cancellation.
+- GNSS coordinates included in an SOS message.
+- LoRa/LTE fallback.
+- Complete end-to-end SOS workflow.
 
 ## Chronological evidence classification
 
 - **Strong evidence:** Git commit dates, repository file history and observed hardware test outputs.
-- **Direct test evidence:** ESP32-S3 firmware upload, serial output and A7670E AT-command responses from 2 December 2026.
+- **Direct test evidence:** ESP32-S3 firmware upload, serial output, A7670E AT-command responses, LTE registration, SMS delivery confirmation and GNSS position output.
 - **Supplied recovery evidence:** Hardware procurement history, component directions and previous research.
 - **Approximate evidence:** Broad development phase boundaries recovered from commit subjects.
 - **Not established:** Exact dates of hardware orders, deliveries, component decisions and earlier test sessions.
@@ -135,29 +234,9 @@ Full detail should be added only where Git commit content, test outputs, photogr
 | Controller hardware acquisition | Waveshare board received |
 | ESP32-S3 initial firmware testing | Successful |
 | A7670E AT-command communication | Successful |
-| LTE registration and SMS testing | Not performed |
-| GNSS position acquisition | Not demonstrated |
+| LTE registration | Demonstrated |
+| SMS transmission and handset reception | Demonstrated |
+| GNSS position acquisition | Initial 3D fix demonstrated |
 | Intended LoRa hardware delivery | Awaiting correct Wio-SX1262 |
 | LoRa integration | Not started |
-| Battery and power testing | Not performed |
-| Complete SOS system implementation | Not demonstrated |
-| Software investigation | Reconstructed and incomplete |
-| Physical implementation | Development-board bring-up started; complete tracker not demonstrated |
-| Testing | Initial hardware tests performed; system testing incomplete |
-| Feature Versions | No complete Feature Version specification confirmed |
-| Master | Hardware status corrections approved; complete Master specification not yet established |
-
-## Related documentation
-
-| Record | Purpose |
-|---|---|
-| `development/` | Development activities |
-| `hardware/HARDWARE-INVESTIGATION.md` | Hardware research and component history |
-| `testing/` | Test plans, methods and results |
-| `risks/` | Problems and unresolved risks |
-| `decisions/` | Engineering decisions and their rationale |
-| `references/` | Supporting technical sources |
-| `ideas/` | Unapproved concepts and alternatives |
-| `features/` | Feature Version specifications |
-| `master/` | Master specification and its independent references |
-
+| Battery
